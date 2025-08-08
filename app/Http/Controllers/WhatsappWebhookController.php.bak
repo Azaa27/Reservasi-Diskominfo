@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Pegawai;
+use App\Models\Agenda;
+use App\Models\WhatsappSession;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
+
+class WhatsappWebhookController extends Controller
+{
+    public function handle(Request $request)
+    {
+        $from = $this->normalizePhone($request->input('from'));
+        $body = strtoupper(trim($request->input('body')));
+
+        Log::info('📩 Incoming WhatsApp message', ['from' => $from, 'body' => $body]);
+
+        $kabid = Pegawai::where('no_whatsapp', $from)->first();
+        if (!$kabid) return response('Unauthorized', 403);
+
+        $agenda = Agenda::where('bidang', $kabid->bidang)->latest()->first();
+        if (!$agenda) {
+            Log::warning('❗ No agenda found', ['bidang' => $kabid->bidang]);
+            return response('No Agenda', 404);
+        }
+
+        return $body === 'TUGASKAN'
+            ? $this->handleTugaskan($from, $kabid, $agenda)
+            : $this->handleAngka($from, $kabid, $agenda, $body);
+    }
+
+    private function handleTugaskan($from, $kabid, $agenda)
+    {
+        $pegawaiList = Pegawai::where('bidang', $kabid->bidang)
+                              ->where('id', '!=', $kabid->id)
+                              ->get();
+
+        if ($pegawaiList->isEmpty()) {
+            return $this->sendMessage($from, '❗ Tidak ada bawahan di bidang Anda.');
+        }
+
+        $pesan = "📌 *{$agenda->title}*\n";
+        $pesan .= "Pilih pegawai yang ingin ditugaskan (balas angka, pisahkan koma):\n\n";
+        foreach ($pegawaiList as $i => $pegawai) {
+            $pesan .= ($i + 1) . ". {$pegawai->nama}\n";
+        }
+
+        WhatsappSession::updateOrCreate(
+            ['wa_number' => $from],
+            ['agenda_id' => $agenda->id, 'last_interaction' => now()]
+        );
+
+        return $this->sendMessage($from, $pesan);
+    }
+
+    private function handleAngka($from, $kabid, $agenda, $body)
+    {
+        $session = WhatsappSession::where('wa_number', $from)->first();
+
+        if (!$this->isValidSession($session, $agenda->id)) {
+            return $this->sendMessage($from, '⚠️ Sesi kadaluarsa atau tidak valid. Kirim *TUGASKAN* kembali.');
+        }
+
+        preg_match_all('/\d+/', $body, $matches);
+        $indexes = collect($matches[0])->map(fn($i) => (int)$i - 1);
+
+        $pegawaiList = $this->getPegawaiUntukPenugasan($kabid);
+
+        $dipilih = $indexes->map(fn($i) => $pegawaiList[$i] ?? null)->filter();
+        $invalid = $indexes->filter(fn($i) => !isset($pegawaiList[$i]))->map(fn($v) => $v + 1);
+
+        if ($dipilih->isEmpty()) {
+            return $this->sendMessage($from, '❌ Format salah atau angka tidak sesuai. Contoh: 1,2');
+        }
+
+        foreach ($dipilih as $pegawai) {
+            $agenda->pegawai()->syncWithoutDetaching($pegawai->id);
+            $this->sendMessage($pegawai->no_whatsapp, $this->formatTaskMessage($agenda));
+        }
+
+        $session->delete();
+
+        $message = '✅ Pegawai berhasil ditugaskan ke agenda.';
+        if ($invalid->isNotEmpty()) {
+            $message .= "\nNamun angka berikut tidak valid: " . $invalid->join(', ');
+        }
+
+        return $this->sendMessage($from, $message);
+    }
+private function getPegawaiUntukPenugasan(Pegawai $kabid)
+{
+    if ($kabid->is_kepala_dinas) {
+        return Pegawai::where('is_kepala_bidang', true)->get();
+    }
+
+    return Pegawai::where('bidang', $kabid->bidang)
+                  ->where('id', '!=', $kabid->id)
+                  ->get();
+}
+    private function sendMessage($to, $message)
+    {
+        $toFormatted = '62' . ltrim($to, '0') . '@c.us';
+        Log::info('📤 Sending WhatsApp message', ['to' => $toFormatted, 'message' => $message]);
+
+        $response = Http::post('http://localhost:3000/send-message', [
+            'to' => $toFormatted,
+            'message' => $message,
+        ]);
+
+        Log::info('📥 Venom Response', ['response' => $response->body()]);
+        return response()->json(['status' => 'sent']);
+    }
+
+    private function normalizePhone($number)
+    {
+        $number = preg_replace('/@c\.us$/', '', $number);
+        return preg_replace('/^\+?62/', '0', $number);
+    }
+
+    private function isValidSession($session, $agendaId)
+    {
+        return $session &&
+               $session->agenda_id === $agendaId &&
+               now()->diffInMinutes($session->updated_at) <= 5;
+    }
+
+    private function formatTaskMessage($agenda)
+    {
+        return <<<EOT
+✅ Anda ditugaskan untuk:
+📌 {$agenda->title}
+🗓 {$agenda->start_date->format('d M Y H:i')}
+📍 {$agenda->lokasi}
+
+Deskripsi:
+{$agenda->deskripsi}
+EOT;
+    }
+}
