@@ -48,21 +48,38 @@ class AgendaController extends Controller
     }
 
     public function update(Request $request, Agenda $agenda)
-    {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'bidang' => 'required|string|max:255',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
-            'deskripsi' => 'nullable|string',
-            'lokasi' => 'nullable|string',
-        ]);
+{
+    $request->validate([
+        'title' => 'required|string|max:255',
+        'bidang' => 'required|string|max:255',
+        // Karena input hanya jam, ubah validasi jadi string atau regex jam
+        'start_date' => ['required', 'regex:/^\d{2}:\d{2}$/'], // format HH:mm
+        'end_date' => ['required', 'regex:/^\d{2}:\d{2}$/'],   // format HH:mm
+        'deskripsi' => 'nullable|string',
+        'lokasi' => 'nullable|string',
+    ]);
 
-        $agenda->update($request->all());
+    // Ambil tanggal lama
+    $startDateOnly = $agenda->start_date->format('Y-m-d');
+    $endDateOnly = $agenda->end_date->format('Y-m-d');
 
-        return redirect()->route('admin.agendas.index')
-            ->with('success', 'Agenda berhasil diperbarui');
-    }
+    // Gabungkan tanggal lama dengan jam baru dari request
+    $newStartDateTime = $startDateOnly . ' ' . $request->start_date . ':00';
+    $newEndDateTime = $endDateOnly . ' ' . $request->end_date . ':00';
+
+    $agenda->title = $request->title;
+    $agenda->bidang = $request->bidang;
+    $agenda->start_date = $newStartDateTime;
+    $agenda->end_date = $newEndDateTime;
+    $agenda->lokasi = $request->lokasi;
+    $agenda->deskripsi = $request->deskripsi;
+
+    $agenda->save();
+
+    return redirect()->route('admin.agendas.index')
+        ->with('success', 'Agenda berhasil diperbarui');
+}
+
 
     public function destroy(Agenda $agenda)
     {

@@ -125,12 +125,13 @@
   <div class="informasi-card-modern-list" style="margin-bottom:1.1rem; padding-left:0.7rem; padding-right:0.7rem; text-align:left;">
     <strong style="font-size:1.08rem;">Cara Mengajukan Reservasi</strong>
     <ol style="padding-left:0; margin-left:0; margin-top:0.4rem; margin-bottom:1.1rem; font-size:0.98rem; line-height:1.6; list-style-position:inside;">
-      <li style="margin-left:0; padding-left:1.1rem; text-indent:-1.1rem;">1. Klik tombol "Ajukan Reservasi" di bagian atas halaman</li>
-      <li style="margin-left:0; padding-left:1.1rem; text-indent:-1.1rem;">2. Isi formulir dengan lengkap (nama lengkap, instansi, alamat email, no. whatsApp, keperluan)</li>
-      <li style="margin-left:0; padding-left:1.1rem; text-indent:-1.1rem;">3. Upload surat dinas (PDF)</li>
-      <li style="margin-left:0; padding-left:1.1rem; text-indent:-1.1rem;">4. Klik "Kirim" untuk mengirimkan permohonan</li>
+      <li style="margin-left:0; padding-left:1.1rem; text-indent:-1.1rem;">Klik tombol "Ajukan Reservasi" di bagian atas halaman</li>
+      <li style="margin-left:0; padding-left:1.1rem; text-indent:-1.1rem;">Isi formulir dengan lengkap (nama lengkap, instansi, alamat email, no. whatsApp, keperluan)</li>
+      <li style="margin-left:0; padding-left:1.1rem; text-indent:-1.1rem;">Upload surat dinas (PDF)</li>
+      <li style="margin-left:0; padding-left:1.1rem; text-indent:-1.1rem;">Klik "Kirim" untuk mengirimkan permohonan</li>
+      <li style="margin-left:0; padding-left:1.1rem; text-indent:-1.1rem;">Cek aplikasi secara berkala</li>
     </ol>
-    <div class="informasi-card-modern-note" style="background:#e8f0fe; color:#2563EB; border-radius:10px; padding:0.7rem 1rem; margin-bottom:1.1rem; font-size:0.98rem; margin-left:-0.7rem; margin-right:-0.7rem; text-align:left;">
+    <div class="informasi-card-modern-note" style="background:#e8f0fe; color:#2563EB; border-radius:10px; padding:0.7rem 1rem; margin-bottom:1.1rem; margin-top:4.2rem; font-size:0.98rem; margin-left:-0.7rem; margin-right:-0.7rem; text-align:left;">
       <strong>Catatan Penting:</strong><br>
       Pengajuan reservasi akan diproses dalam waktu 1x24 jam kerja. Harap ajukan reservasi minimal 3 hari sebelum tanggal kegiatan.
     </div>

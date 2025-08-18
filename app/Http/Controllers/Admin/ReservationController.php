@@ -114,80 +114,78 @@ class ReservationController extends Controller
         return redirect()->route('admin.reservations.index')
             ->with('success', 'Reservasi berhasil dihapus');
     }
-    /**
-     * Approve & Send Ticket (PDF via WhatsApp)
-     */
-    public function approveSend(Request $request, Reservation $reservation)
+
+//     public function approve($id)
+// {
+//     $reservasi = Reservasi::findOrFail($id);
+//     $reservasi->status = 'approved';
+//     $reservasi->save();
+
+//     // Setelah disetujui, salin ke buku tamu
+//     $this->syncToBukuTamu($reservasi);
+
+//     return redirect()->back()->with('success', 'Reservasi berhasil disetujui dan masuk ke Buku Tamu.');
+// }
+
+// protected function syncToBukuTamu($reservasi)
+// {
+//     // Cek apakah data sudah ada di buku tamu sebelumnya
+//     $existing = BukuTamu::where('email', $reservasi->email)
+//                 ->whereDate('tanggal_kunjungan', $reservasi->tanggal_kunjungan)
+//                 ->first();
+
+//     if (!$existing) {
+//         BukuTamu::create([
+//             'nama' => $reservasi->nama,
+//             'email' => $reservasi->email,
+//             'no_hp' => $reservasi->no_hp,
+//             'instansi' => $reservasi->instansi,
+//             'keperluan' => $reservasi->keperluan,
+//             'tanggal_kunjungan' => $reservasi->tanggal_kunjungan,
+//             'status_attendance' => 'approved', // atau biarkan null dulu
+//             // field lain bisa disesuaikan
+//         ]);
+//     }
+// }
+
+
+public function approveSend(Request $request, Reservation $reservation)
     {
-        Log::info('ApproveSend method called', [
-            'reservation_id' => $reservation->id,
-            'request_data' => $request->all()
-        ]);
-
         $request->validate([
-            'menghadap' => 'required|string|max:255',
-            'tanggal_kunjungan' => 'required|date',
-            'jam_kunjungan' => 'required',
-            'jam_selesai' => 'nullable|string',
+            'menghadap'        => 'required|string|max:255',
+            'tanggal_kunjungan'=> 'required|date',
+            'jam_kunjungan'    => 'required',
+            'jam_selesai'      => 'nullable|string',
         ]);
-
-        Log::info('Validation passed');
 
         try {
-            // Update reservation
+            // Update reservation jadi approved
             $reservation->update([
-                'status' => 'approved',
-                'to_meet' => $request->menghadap,
+                'status'         => 'approved',
+                'to_meet'        => $request->menghadap,
                 'date_confirmed' => $request->tanggal_kunjungan,
                 'time_confirmed' => $request->jam_kunjungan,
-                'jam_selesai' => $request->jam_selesai,
+                'jam_selesai'    => $request->jam_selesai,
             ]);
-
-            Log::info('Reservation updated successfully', ['reservation_id' => $reservation->id]);
 
             // Generate PDF tiket
-            Log::info('Starting PDF generation');
             $pdf = PDF::loadView('pdf.tiket', compact('reservation'));
-            Log::info('PDF object created');
-
-            // Simpan PDF di kedua lokasi - publik dan storage
             $pdfPath = storage_path('app/public/pdf/tiket_' . $reservation->ticket_number . '.pdf');
-            $publicPath = public_path('storage/pdf/tiket_' . $reservation->ticket_number . '.pdf');
-            
-            // Pastikan direktori ada
-            if (!file_exists(storage_path('app/public/pdf'))) {
-                mkdir(storage_path('app/public/pdf'), 0755, true);
-                Log::info('Created storage PDF directory');
+            if (!file_exists(dirname($pdfPath))) {
+                mkdir(dirname($pdfPath), 0755, true);
             }
-            if (!file_exists(public_path('storage/pdf'))) {
-                mkdir(public_path('storage/pdf'), 0755, true);
-                Log::info('Created public PDF directory');
-            }
-
             $pdf->save($pdfPath);
-            // $pdf->save($publicPath);
-            Log::info('PDF saved successfully', ['paths' => [$pdfPath, $publicPath]]);
-
-            // Siapkan link download PDF
-            $successMsg = 'Reservasi berhasil di-approve! Silakan klik ikon tiket pada daftar untuk melihat tiket.';
-            return redirect()->route('admin.reservations.index')->with('success', $successMsg);
-
-
-            Log::info('Approval process completed successfully');
 
             return redirect()->route('admin.reservations.index')
-                ->with('success', $successMsg);
+                ->with('success', 'Reservasi berhasil di-approve.');
 
         } catch (Exception $e) {
-            Log::error('Error in approveSend method', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            
             return redirect()->route('admin.reservations.index')
                 ->with('error', 'Gagal memproses approval: ' . $e->getMessage());
         }
     }
+
+
 
     /**
      * Test method untuk check PDF generation
@@ -280,4 +278,19 @@ class ReservationController extends Controller
 
         return $pdf->stream('tiket-' . $reservation->ticket_number . '.pdf'); // Stream inline PDF
     }
+
+public function reject($id)
+{
+    $reservation = Reservation::findOrFail($id);
+    $reservation->status = 'rejected';
+    $reservation->save();
+
+    return redirect()->route('admin.reservations.index')
+                     ->with('success', 'Reservation has been rejected successfully.');
+}
+
+
+
+
+
 }

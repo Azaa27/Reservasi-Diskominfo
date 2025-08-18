@@ -55,9 +55,9 @@
 <!-- Page Heading -->
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
     <h1 class="h3 mb-0 text-gray-800">Agendas</h1>
-    <a href="{{ route('admin.agendas.create') }}" class="d-none d-sm-inline-block btn btn-sm btn-purple shadow-sm">
-    <i class="fas fa-plus fa-sm text-white-50"></i> New Agenda
-</a>
+    <a href="{{ route('admin.pegawai.create') }}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Tambah Agenda
+    </a>
 
 </div>
 
@@ -93,16 +93,16 @@
                     <tr>
                         <td>{{ $agenda->title }}</td>
                         <td>{{ $agenda->bidang }}</td>
-                        <td>{{ $agenda->start_date->format('d/m/Y H:i') }}</td>
-                        <td>{{ $agenda->end_date->format('d/m/Y H:i') }}</td>
+                        <td>{{ $agenda->start_date->format('H:i') }}</td>
+                        <td>{{ $agenda->end_date->format('H:i') }}</td>
                         <td>{{ $agenda->lokasi ?? '-' }}</td>
                         <td>
                             <button type="button" class="btn btn-info btn-sm btn-detail-agenda"
                                 data-toggle="modal" data-target="#agendaDetailModal"
                                 data-title="{{ $agenda->title }}"
                                 data-bidang="{{ $agenda->bidang }}"
-                                data-start="{{ $agenda->start_date->format('d/m/Y H:i') }}"
-                                data-end="{{ $agenda->end_date->format('d/m/Y H:i') }}"
+                                data-start="{{ $agenda->start_date->format('H:i') }}"
+                                data-end="{{ $agenda->end_date->format('H:i') }}"
                                 data-deskripsi="{{ $agenda->deskripsi ?? '-' }}"
                                 data-lokasi="{{ $agenda->lokasi ?? '-' }}">
                                 <i class="fas fa-eye"></i>

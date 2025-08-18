@@ -37,15 +37,7 @@
                     <div class="row">
                         <div class="col-md-4">
                             <div class="text-center mb-4">
-                                @if($guest->foto_wajah)
-                                    <img src="{{ asset('storage/' . $guest->foto_wajah) }}" alt="Foto Tamu" class="img-fluid rounded-circle shadow" style="width: 150px; height: 150px; object-fit: cover;">
-                                @else
-                                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center mx-auto shadow" style="width: 150px; height: 150px;">
-                                        <i class="fas fa-user-circle text-muted" style="font-size: 4rem;"></i>
-                                    </div>
-                                @endif
                                 <h5 class="font-weight-bold mt-3 mb-1">{{ $guest->nama }}</h5>
-                                <p class="text-muted mb-0">{{ $guest->instansi }}</p>
                             </div>
                         </div>
                         <div class="col-md-8">

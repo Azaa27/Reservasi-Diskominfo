@@ -1,0 +1,136 @@
+/* ========== RESPONSIVE DESIGN ========== */
+
+/* Layar maksimal 1200px */
+@media (max-width: 1200px) {
+    nav .navbar .logo {
+        width: 18%;
+    }
+
+    .about .boxes .box,
+    .services .boxes .box {
+        width: calc(100% / 2 - 15px);
+    }
+}
+
+/* Layar maksimal 992px */
+@media (max-width: 992px) {
+    nav .navbar .logo {
+        width: 20%;
+    }
+
+    .about .content {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .content .informasi {
+        width: 100%;
+        margin-bottom: 30px;
+    }
+
+    .about .boxes,
+    .services .boxes {
+        justify-content: center;
+    }
+
+    .about .boxes .box,
+    .services .boxes .box {
+        width: 45%;
+    }
+
+    .home .text-two {
+        font-size: 55px;
+    }
+
+    .home .text-three {
+        font-size: 30px;
+    }
+
+    .home .text-four {
+        font-size: 20px;
+    }
+
+    .search-form {
+        justify-content: center;
+    }
+
+    .search-input {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .home .button {
+        margin-top: 20px;
+        text-align: center;
+    }
+}
+
+/* Layar maksimal 768px (Tablet dan Smartphone) */
+@media (max-width: 768px) {
+
+    .about .boxes .box,
+    .services .boxes .box {
+        width: 100%;
+    }
+
+    .waktuPelayanan th,
+    .waktuPelayanan td {
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    .home .text-two {
+        font-size: 40px;
+    }
+
+    .home .text-three {
+        font-size: 25px;
+    }
+
+    .home .text-four {
+        font-size: 18px;
+    }
+}
+
+/* Layar maksimal 576px (Smartphone kecil) */
+@media (max-width: 576px) {
+    nav .navbar .logo {
+        width: 40%;
+    }
+
+    .navbar .media-icons a {
+        font-size: 1rem;
+    }
+
+    .home .text-one {
+        font-size: 18px;
+    }
+
+    .home .text-two {
+        font-size: 30px;
+    }
+
+    .home .text-three {
+        font-size: 20px;
+    }
+
+    .home .text-four {
+        font-size: 16px;
+    }
+
+    section .title span {
+        font-size: 24px;
+    }
+
+    section .topic {
+        font-size: 18px;
+    }
+
+    section .button button {
+        font-size: 18px;
+    }
+
+    footer .text span {
+        font-size: 14px;
+    }
+}

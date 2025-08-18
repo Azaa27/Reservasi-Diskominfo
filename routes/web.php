@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ReservationValidationController;
 use App\Http\Controllers\ReservationPublicController;
 use App\Models\Reservation;
+use App\Http\Controllers\HomeController;
 
 // Admin Routes
 use App\Http\Controllers\Admin\AuthController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Admin\PegawaiController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\ReservationController;
+use App\Http\Controllers\ReservationUserController;
 
 Route::get('/', [AgendaPageController::class, 'index'])->name('agenda.index');
 Route::get('/today', [AgendaController::class, 'agendaToday'])->name('agenda.today');
@@ -24,6 +26,10 @@ Route::get('/api/agenda-events', [AgendaCalendarController::class, 'getEvents'])
 Route::get('/reservasi', [ReservationPublicController::class, 'create'])->name('reservasi.create');
 Route::post('/reservasi', [ReservationPublicController::class, 'store'])->name('reservasi.store');
 Route::get('/reservasi/lihat-tiket/{id}', [\App\Http\Controllers\Admin\ReservationController::class, 'lihatTiketPdf'])->name('reservasi.lihat-tiket');
+Route::get('/', [HomeController::class, 'index']);
+Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda.index');
+Route::get('/cari-tiket', [ReservationUserController::class, 'search'])->name('search.ticket');
+Route::get('/reservation/{ticket_number}/pdf', [ReservationUserController::class, 'downloadPdf'])->name('reservation.pdf');
 
 
 Route::get('/reservations/{id}/ticket/download', [ReservationController::class, 'downloadTicket'])
@@ -76,7 +82,7 @@ Route::prefix('admin')->middleware(['web'])->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('admin.logout');
 
     // Protected Admin Routes
-    Route::middleware('auth')->group(function () {
+    // Route::middleware('auth')->group(function () {
         Route::get('dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 
         // Agendas
@@ -96,7 +102,13 @@ Route::prefix('admin')->middleware(['web'])->group(function () {
         // Test PDF generation
         Route::get('test-pdf', [AdminReservationController::class, 'testPdf'])->name('admin.test-pdf');
         // Approve & Send Ticket
-        Route::post('reservations/{reservation}/approve-send', [AdminReservationController::class, 'approveSend'])->name('admin.reservations.approveSend');
+        Route::post('reservations/{reservation}/approve-send', [AdminReservationController::class, 'approveSend'])
+            ->name('admin.reservations.approveSend');
+
+        // Reject Reservation
+        Route::put('reservations/{reservation}/reject', [AdminReservationController::class, 'reject'])
+            ->name('admin.reservations.reject');
+
         
         // Buku Tamu
         Route::get('buku-tamu', [AdminController::class, 'bukuTamu'])->name('admin.buku-tamu');
@@ -106,7 +118,8 @@ Route::prefix('admin')->middleware(['web'])->group(function () {
         Route::get('buku-tamu/statistik', [AdminController::class, 'getStatistik'])->name('admin.buku-tamu.statistik');
         Route::get('buku-tamu/{id}', [AdminController::class, 'showGuestDetail'])->name('admin.buku-tamu.detail');
     });
-});
+
+// });
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('reservation/cetak-tiket/{id}', [ReservationController::class, 'cetakTiket'])->name('reservation.cetak-tiket');
@@ -116,6 +129,5 @@ Route::get('/admin/reservation/cetak-tiket/{id}', [ReservationController::class,
 
 Route::get('/reservasi/tamu/{id}', [ReservationController::class, 'tamu'])->name('reservasi.tamu');
 Route::get('admin/reservation/cetak-tiket/{id}', [ReservationController::class, 'tamu'])->name('admin.reservation.tamu');
-
 
 Route::get('/admin/reservations/{id}/download-ticket', [ReservationController::class, 'downloadTicket'])->name('admin.reservations.download-ticket');
