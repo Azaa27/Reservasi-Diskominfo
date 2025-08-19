@@ -11,7 +11,9 @@
     <link rel="stylesheet" href="{{ asset('css/layouts.app.responsive.css') }}">
 
     <!-- Fontawesome CDN Link -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"
+        integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- FullCalendar CSS -->
@@ -40,14 +42,11 @@
                 </div>
             </ul> -->
             <div class="media-icons">
-                <a href="#"><i class="fab fa-facebook-f"></i></a>
-                <a href="#"><i class="fab fa-twitter"></i></a>
-                <a href="#"><i class="fab fa-instagram"></i></a>
-                <!-- <a href="#"><i class="fab fa-youtube"></i></a>
-                <a href="#"><i class="fab fa-tiktok"></i></a>
-                <a href="#"><i class="fab fa-whatsapp"></i></a> -->
+                <a href="https://web.facebook.com/diskominfociamis"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/diskominfo_cms?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
                 <div class="login">
-                    <a href="">LogIn</a>
+                    <a href="{{ route('admin.login') }}" class="btn btn-outline-light">LogIn</a>
                 </div>
             </div>
         </div>
@@ -69,7 +68,7 @@
                 <form method="GET" action="{{ route('search.ticket') }}" class="search-form" autocomplete="off"
                     target="_blank" onsubmit="return validateSearch()">
                     <input type="text" id="searchInput" name="q" value="{{ request('q') }}"
-                        placeholder="Cari nama atau no. HP..." class="search-input">
+                        placeholder="Cari tiket (Nama Lengkap)" class="search-input">
                     <button type="submit" class="search-button">
                         Cari
                     </button>
@@ -218,7 +217,32 @@
     <!-- Contact Me section Start -->
     <section class="contact" id="contact">
         <div class="content">
-            <div class="title"><span>Kontak Kami</span></div>
+            <div class="left">
+                <div class="logo">
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo">
+                </div>
+                <div class="info">
+                    <p><i class="fa-solid fa-briefcase"></i> Dinas Komunikasi dan Informatika</p>
+                    <p><i class="fa-solid fa-location-dot"></i> Jl. Jend. Sudirman No.220, Sindangrasa, Ciamis - (0265)
+                        773000</p>
+                    <p><i class="fa-solid fa-envelope"></i> diskominfo@ciamiskab.go.id</p>
+                    <p><i class="fa-solid fa-globe"></i> https://diskominfo.ciamiskab.go.id</p>
+                </div>
+            </div>
+            <div class="right">
+                <div class="sosmed">
+                    <div class="social-icons" data-aos="zoom-in" data-aos-duration="1000">
+                        <h1>Ikuti Kami :</h1>
+                        <a href="https://web.facebook.com/diskominfociamis"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="https://www.instagram.com/diskominfo_cms?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="><i class="fa-brands fa-instagram"></i></a>
+                        <a href=""><i class="fa-brands fa-tiktok"></i></a>
+                        <a href=""><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href=""><i class="fa-brands fa-whatsapp"></i></a>
+                        <a href=""><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <!-- <div class="title"><span>Kontak Kami</span></div>
             <div class="text">
                 <div class="topic">Have Any Project?</div>
                 <p>Kami siap membantu Anda mendapatkan informasi, panduan, atau melakukan reservasi layanan di Dinas
@@ -227,7 +251,7 @@
                 <div class="button">
                     <button>Let's Chat</button>
                 </div>
-            </div>
+            </div> -->
         </div>
     </section>
 

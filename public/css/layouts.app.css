@@ -524,27 +524,66 @@ section .button button:hover {
     margin: auto;
 }
 
-/* Footer CSS */
-footer {
-    background: var(--ciamis-purple);
-    padding: 15px 0;
+/* contact */
+.contact .content {
+    display: flex;
+    align-items: center;
+}
+
+.contact .content .left {
+    width: 50%;
+}
+
+.contact .logo img {
+    width: 30%;
+}
+
+.contact .info {
+    width: 98%;
+    margin: auto;
+    margin-top: 2%;
+}
+
+.contact .info p {
+    margin: 10px 0;
+}
+
+.contact .content .right {
+    width: 50%;
     text-align: center;
-    font-family: 'Poppins', sans-serif;
 }
 
-footer .text span {
-    font-size: 17px;
-    font-weight: 400;
-    color: #fff;
+.sosmed a {
+    color: black;
+    border: 1px solid black;
 }
 
-footer .text span a {
-    font-weight: 500;
-    color: #FFF;
+.sosmed h1 {
+    font-size: 1.5rem;
+    color: var(--ciamis-purple);
+    margin-bottom: 5%;
 }
 
-footer .text span a:hover {
-    text-decoration: underline;
+.sosmed .social-icons a {
+    display: inline-flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    background-color: transparent;
+    color: var(--ciamis-purple);
+    border: 0.1rem solid var(--ciamis-purple);
+    font-size: 1.2rem;
+    border-radius: 50%;
+    margin: 0px 10px;
+    transition: 0.3s ease;
+}
+
+.sosmed .social-icons a:hover {
+    transform: scale(1.1);
+    color: white;
+    background-color: var(--ciamis-purple);
+    box-shadow: 0 0 10px var(--ciamis-purple);
 }
 
 /* Scroll TO Top Button CSS */
