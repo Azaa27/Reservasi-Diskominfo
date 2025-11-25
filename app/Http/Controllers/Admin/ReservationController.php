@@ -12,18 +12,27 @@ use Illuminate\Support\Facades\Log;
 use Barryvdh\DomPDF\Facade\Pdf;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Illuminate\Support\Facades\Mail;
+use App\Models\Pinjaman;
 
 class ReservationController extends Controller
 {
 
     public function index()
-    {
-        $reservations = Reservation::orderByRaw("FIELD(status, 'pending', 'approved', 'rejected')")
-                               ->orderBy('created_at', 'desc')
-                               ->get();
+{
+    $reservations = Reservation::whereDoesntHave('attendanceLogs', function ($q) {
+                                $q->whereNotNull('waktu_checkout');
+                            })
+                            ->orderByRaw("FIELD(status, 'pending', 'approved', 'rejected')")
+                            ->orderBy('created_at', 'desc')
+                            ->get();
 
-    return view('admin.reservations.index', compact('reservations'));
-    }
+    $loans = Pinjaman::orderByRaw("FIELD(status, 'pending', 'approved', 'rejected')")
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+    return view('admin.reservations.index', compact('reservations', 'loans'));
+}
+
 
     public function create()
     {
@@ -40,10 +49,10 @@ class ReservationController extends Controller
             'whatsapp_number' => 'required|string|max:20',
             'purpose' => 'required|string',
             'surat_dinas' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
-            'to_meet' => 'required|string|max:255',
-            'date_confirmed' => 'required|date',
-            'time_confirmed' => 'required|string',
-            'status' => 'required|in:pending,approved,rejected',
+            // 'to_meet' => 'required|string|max:255',
+            // 'date_confirmed' => 'required|date',
+            // 'time_confirmed' => 'required|string',
+            // 'status' => 'required|in:pending,approved,rejected',
         ]);
 
         $data = $request->all();
@@ -54,10 +63,11 @@ class ReservationController extends Controller
         // Handle file upload
         if ($request->hasFile('surat_dinas')) {
             $file = $request->file('surat_dinas');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->storeAs('public/surat_dinas', $filename);
-            $data['surat_dinas'] = $filename;
+            $filename = time().'_'.$file->getClientOriginalName();
+            $path = $file->storeAs('surat_dinas', $filename, 'public');
+            $data['surat_dinas'] = $path;
         }
+
 
         Reservation::create($data);
 
@@ -97,9 +107,9 @@ class ReservationController extends Controller
         // Handle file upload
         if ($request->hasFile('surat_dinas')) {
             $file = $request->file('surat_dinas');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->storeAs('public/surat_dinas', $filename);
-            $data['surat_dinas'] = $filename;
+            $filename = time().'_'.$file->getClientOriginalName();
+            $path = $file->storeAs('surat_dinas', $filename, 'public');
+            $data['surat_dinas'] = $path;
         }
 
         $reservation->update($data);
@@ -114,40 +124,6 @@ class ReservationController extends Controller
         return redirect()->route('admin.reservations.index')
             ->with('success', 'Reservasi berhasil dihapus');
     }
-
-//     public function approve($id)
-// {
-//     $reservasi = Reservasi::findOrFail($id);
-//     $reservasi->status = 'approved';
-//     $reservasi->save();
-
-//     // Setelah disetujui, salin ke buku tamu
-//     $this->syncToBukuTamu($reservasi);
-
-//     return redirect()->back()->with('success', 'Reservasi berhasil disetujui dan masuk ke Buku Tamu.');
-// }
-
-// protected function syncToBukuTamu($reservasi)
-// {
-//     // Cek apakah data sudah ada di buku tamu sebelumnya
-//     $existing = BukuTamu::where('email', $reservasi->email)
-//                 ->whereDate('tanggal_kunjungan', $reservasi->tanggal_kunjungan)
-//                 ->first();
-
-//     if (!$existing) {
-//         BukuTamu::create([
-//             'nama' => $reservasi->nama,
-//             'email' => $reservasi->email,
-//             'no_hp' => $reservasi->no_hp,
-//             'instansi' => $reservasi->instansi,
-//             'keperluan' => $reservasi->keperluan,
-//             'tanggal_kunjungan' => $reservasi->tanggal_kunjungan,
-//             'status_attendance' => 'approved', // atau biarkan null dulu
-//             // field lain bisa disesuaikan
-//         ]);
-//     }
-// }
-
 
 public function approveSend(Request $request, Reservation $reservation)
     {
@@ -279,18 +255,13 @@ public function approveSend(Request $request, Reservation $reservation)
         return $pdf->stream('tiket-' . $reservation->ticket_number . '.pdf'); // Stream inline PDF
     }
 
-public function reject($id)
-{
-    $reservation = Reservation::findOrFail($id);
-    $reservation->status = 'rejected';
-    $reservation->save();
+    public function reject($id)
+    {
+        $reservation = Reservation::findOrFail($id);
+        $reservation->status = 'rejected';
+        $reservation->save();
 
-    return redirect()->route('admin.reservations.index')
-                     ->with('success', 'Reservation has been rejected successfully.');
-}
-
-
-
-
-
+        return redirect()->route('admin.reservations.index')
+                        ->with('success', 'Reservation has been rejected successfully.');
+    }
 }

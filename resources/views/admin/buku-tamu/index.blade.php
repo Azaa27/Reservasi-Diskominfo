@@ -6,7 +6,7 @@
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
-            <div class="page-title-box" style="margin-bottom: 1%;">
+            <div class="page-title-box" style="margin-bottom: 1%; margin-top: -3%;">
                 <h4 class="page-title">Buku Tamu</h4>
                 <div class="page-title-right">
                     <ol class="breadcrumb m-0">
@@ -87,11 +87,11 @@
     </div>
 
     <!-- Filter Form -->
-    <div class="row mt-4">
+    <div class="row mt-5">
         <div class="col-12">
             <div class="card shadow">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">
+                <div class="card-header py-3" style="background: #334eac;">
+                    <h6 class="m-0 font-weight-bold" style="color: #fff;">
                         <i class="fas fa-sliders-h mr-1"></i> Filter & Export Data
                     </h6>
 
@@ -143,7 +143,8 @@
                                 <div class="form-group">
                                     <label>&nbsp;</label>
                                     <div class="d-flex">
-                                        <button type="submit" class="btn btn-primary btn-sm mr-1">
+                                        <button type="submit" class="btn btn-primary btn-sm mr-1"
+                                            style="background: #334eac;">
                                             <i class="fas fa-filter"></i> Filter
                                         </button>
                                         <a href="{{ route('admin.buku-tamu') }}" class="btn btn-secondary btn-sm">
@@ -189,22 +190,9 @@
                                     <label class="form-export-label"><i class="fas fa-download"></i> Export
                                         Data:</label>
                                     <div class="d-flex flex-wrap gap-2">
-                                        <!-- <a href="{{ route('admin.buku-tamu.export') }}?{{ http_build_query(request()->all()) }}"
-                                            class="btn btn-success btn-sm d-flex align-items-center gap-1"
-                                            data-toggle="tooltip" 
-                                            title="Export ke format CSV untuk penggunaan umum">
-                                            <i class="fas fa-file-csv"></i> CSV
-                                        </a>
-                                        <a href="{{ route('admin.buku-tamu.export-excel') }}?{{ http_build_query(request()->all()) }}"
-                                            class="btn btn-primary btn-sm d-flex align-items-center gap-1"
-                                            data-toggle="tooltip" 
-                                            title="Export ke Excel">
-                                            <i class="fas fa-file-excel"></i> Excel
-                                        </a> -->
                                         <a href="{{ route('admin.buku-tamu.export-pdf') }}?{{ http_build_query(request()->all()) }}"
                                             class="btn btn-danger btn-sm d-flex align-items-center gap-1"
-                                            data-toggle="tooltip" 
-                                            title="Export ke PDF untuk cetak">
+                                            data-toggle="tooltip" title="Export ke PDF untuk cetak">
                                             <i class="fas fa-file-pdf"></i> PDF
                                         </a>
                                     </div>
@@ -252,11 +240,12 @@
     @endif
 
     <!-- Data Table -->
-    <div class="row mt-4">
+    <div class="row mt-5">
         <div class="col-12">
             <div class="card shadow">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Data Pengunjung ({{ $bukuTamu->total() }} data)</h6>
+                <div class="card-header py-3" style="background: #334eac;">
+                    <h6 class="m-0 font-weight-bold" style="color: #fff;">Data Pengunjung ({{ $bukuTamu->total() }}
+                        data)</h6>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -264,6 +253,7 @@
                             <thead>
                                 <tr>
                                     <th>No</th>
+                                    <th>No. Tiket</th>
                                     <th>Nama</th>
                                     <th>Email</th>
                                     <th>No HP</th>
@@ -275,11 +265,9 @@
                                 @forelse($bukuTamu as $index => $tamu)
                                 <tr>
                                     <td>{{ $bukuTamu->firstItem() + $index }}</td>
+                                    <td>{{ $tamu->barcode ?? '-' }}</td>
                                     <td>
                                         <strong>{{ $tamu->nama }}</strong>
-                                        @if($tamu->barcode)
-                                        <br><small class="text-muted">{{ $tamu->barcode }}</small>
-                                        @endif
                                     </td>
                                     <td>{{ $tamu->email }}</td>
                                     <td>{{ $tamu->no_hp }}</td>
@@ -288,19 +276,21 @@
                                         <span class="badge badge-info">Selesai</span>
                                         @elseif($tamu->status_attendance == 'hadir')
                                         <span class="badge badge-success">Check-in</span>
+                                        @elseif($tamu->status_attendance == 'gagal')
+                                        <span class="badge badge-danger">Gagal</span>
                                         @elseif($tamu->waktu_checkin && empty($tamu->status_attendance))
                                         <span class="badge badge-warning">Status Kosong</span>
                                         @else
                                         <span class="badge badge-secondary">Belum Check-in</span>
                                         @endif
                                     </td>
+
                                     <td>
-                                        <a href="{{ route('admin.buku-tamu.detail', $tamu->id) }}"
-                                            class="btn btn-sm btn-info btn-detail" title="Lihat Detail"
-                                            data-guest-id="{{ $tamu->id }}" data-guest-name="{{ $tamu->nama }}"
-                                            style="z-index: 999; position: relative;">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
+                                        <a href="{{ route('admin.buku-tamu.detail', ['id' => $tamu->id]) }}"
+   class="btn btn-sm btn-info btn-detail" title="Lihat Detail"
+   style="z-index: 999; position: relative;">
+   <i class="fas fa-eye"></i>
+</a>
                                     </td>
                                 </tr>
                                 @empty
@@ -532,155 +522,174 @@
 
 @push('scripts')
 <script>
-(function () {
-    // Single definition untuk setDateFilter (mengganti duplikat)
-    window.setDateFilter = function (period) {
-        const tanggalDari = document.getElementById('tanggal_dari');
-        const tanggalSampai = document.getElementById('tanggal_sampai');
-        const today = new Date();
+    (function () {
+        // Single definition untuk setDateFilter (mengganti duplikat)
+        window.setDateFilter = function (period) {
+            const tanggalDari = document.getElementById('tanggal_dari');
+            const tanggalSampai = document.getElementById('tanggal_sampai');
+            const today = new Date();
 
-        let startDate, endDate;
-        switch (period) {
-            case 'today':
-                startDate = new Date(today); endDate = new Date(today); break;
-            case 'yesterday':
-                startDate = new Date(today); startDate.setDate(today.getDate() - 1); endDate = new Date(startDate); break;
-            case 'week':
-                // start of week (Sunday). Jika mau senin: use (today.getDay() || 7) - 1
-                startDate = new Date(today); startDate.setDate(today.getDate() - today.getDay()); endDate = new Date(today); break;
-            case 'month':
-                startDate = new Date(today.getFullYear(), today.getMonth(), 1); endDate = new Date(today); break;
-            case 'lastMonth':
-                startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-                endDate = new Date(today.getFullYear(), today.getMonth(), 0); break;
-            default:
-                return;
-        }
-
-        // format YYYY-MM-DD
-        const toInput = d => d.toISOString().split('T')[0];
-        if (tanggalDari) tanggalDari.value = toInput(startDate);
-        if (tanggalSampai) tanggalSampai.value = toInput(endDate);
-
-        // submit form
-        const form = document.getElementById('filterForm');
-        if (form) form.submit();
-    };
-
-    document.addEventListener('DOMContentLoaded', function () {
-        // Auto-submit when both dates chosen
-        const tanggalDari = document.getElementById('tanggal_dari');
-        const tanggalSampai = document.getElementById('tanggal_sampai');
-        const filterForm = document.getElementById('filterForm');
-
-        if (tanggalDari && tanggalSampai && filterForm) {
-            tanggalDari.addEventListener('change', () => {
-                if (tanggalDari.value && tanggalSampai.value) filterForm.submit();
-            });
-            tanggalSampai.addEventListener('change', () => {
-                if (tanggalDari.value && tanggalSampai.value) filterForm.submit();
-            });
-        }
-
-        // EVENT DELEGATION untuk tombol detail — lebih robust untuk tabel yang paging/refresh
-        const bukuTamuTable = document.getElementById('bukuTamuTable');
-        if (bukuTamuTable) {
-            bukuTamuTable.addEventListener('click', function (e) {
-                const btn = e.target.closest('.btn-detail');
-                if (!btn) return; // bukan klik pada tombol detail
-
-                // Jika tombol sedang loading, cegah multi-click
-                if (btn.dataset.loading === '1') {
-                    e.preventDefault();
+            let startDate, endDate;
+            switch (period) {
+                case 'today':
+                    startDate = new Date(today);
+                    endDate = new Date(today);
+                    break;
+                case 'yesterday':
+                    startDate = new Date(today);
+                    startDate.setDate(today.getDate() - 1);
+                    endDate = new Date(startDate);
+                    break;
+                case 'week':
+                    // start of week (Sunday). Jika mau senin: use (today.getDay() || 7) - 1
+                    startDate = new Date(today);
+                    startDate.setDate(today.getDate() - today.getDay());
+                    endDate = new Date(today);
+                    break;
+                case 'month':
+                    startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+                    endDate = new Date(today);
+                    break;
+                case 'lastMonth':
+                    startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+                    endDate = new Date(today.getFullYear(), today.getMonth(), 0);
+                    break;
+                default:
                     return;
-                }
+            }
 
-                // Show spinner untuk feedback UX
-                btn.dataset.loading = '1';
-                const originalHTML = btn.innerHTML;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            // format YYYY-MM-DD
+            const toInput = d => d.toISOString().split('T')[0];
+            if (tanggalDari) tanggalDari.value = toInput(startDate);
+            if (tanggalSampai) tanggalSampai.value = toInput(endDate);
 
-                // Jika tombol ingin melakukan AJAX (mis. buka modal), kamu bisa tandai dengan data-ajax="true"
-                if (btn.dataset.ajax === 'true') {
-                    e.preventDefault();
-                    fetch(btn.href, { credentials: 'same-origin' })
-                        .then(resp => resp.text())
-                        .then(html => {
-                            // contoh: masukkan ke modal (kamu perlu menyesuaikan modal id)
-                            const modalBody = document.querySelector('#guestDetailModal .modal-body');
-                            if (modalBody) modalBody.innerHTML = html;
-                            // show modal (jika pakai bootstrap)
-                            if (typeof $ !== 'undefined' && typeof $.fn.modal !== 'undefined') {
-                                $('#guestDetailModal').modal('show');
-                            } else {
-                                // fallback: buka new tab
-                                const w = window.open(); w.document.write(html);
-                            }
-                        })
-                        .catch(err => {
-                            console.error('Error fetch detail:', err);
-                            alert('Gagal memuat detail tamu.');
-                        })
-                        .finally(() => {
-                            btn.innerHTML = originalHTML;
-                            delete btn.dataset.loading;
-                        });
-                } else {
-                    // Biarkan browser melakukan navigasi normal ke href.
-                    // Jika kamu ingin memastikan spinner sempat tampil sebelum navigasi (opsional),
-                    // uncomment block di bawah dan gunakan location.href:
-                    //
-                    // e.preventDefault();
-                    // setTimeout(() => { window.location.href = btn.href; }, 120);
-                    //
-                    // Untuk sekarang kita tidak preventDefault agar perilaku link tetap standar.
-                    setTimeout(() => {
-                        // backup: jika setelah 3s halaman belum pindah, restore tombol
-                        if (btn.dataset.loading === '1') {
-                            btn.innerHTML = originalHTML;
-                            delete btn.dataset.loading;
-                        }
-                    }, 3000);
-                }
-            });
-        }
+            // submit form
+            const form = document.getElementById('filterForm');
+            if (form) form.submit();
+        };
 
-        // Spinner kecil untuk tombol export di form supaya user tahu sedang bekerja
-        document.querySelectorAll('.form-group .d-flex.flex-wrap.gap-2 a.btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                const originalText = this.innerHTML;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-                // restore setelah 3s (biasanya page akan navigate / download)
-                setTimeout(() => {
-                    this.innerHTML = originalText;
-                }, 3000);
-            });
-        });
+        document.addEventListener('DOMContentLoaded', function () {
+            // Auto-submit when both dates chosen
+            const tanggalDari = document.getElementById('tanggal_dari');
+            const tanggalSampai = document.getElementById('tanggal_sampai');
+            const filterForm = document.getElementById('filterForm');
 
-        // Statistik auto-refresh (sama logic seperti sebelumnya, tapi bungkus aman)
-        function refreshStatistik() {
-            fetch('{{ route("admin.buku-tamu.statistik") }}', { credentials: 'same-origin' })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success && data.data) {
-                        const stats = data.data;
-                        const setText = (selector, value) => {
-                            const el = document.querySelector(selector);
-                            if (el) el.textContent = value;
-                        };
-                        setText('.card.border-left-primary .h5', stats.total_tamu ?? '');
-                        setText('.card.border-left-success .h5', stats.total_checkin ?? '');
-                        setText('.card.border-left-warning .h5', stats.tamu_aktif ?? '');
-                        setText('.card.border-left-info .h5', stats.tamu_hari_ini ?? '');
+            if (tanggalDari && tanggalSampai && filterForm) {
+                tanggalDari.addEventListener('change', () => {
+                    if (tanggalDari.value && tanggalSampai.value) filterForm.submit();
+                });
+                tanggalSampai.addEventListener('change', () => {
+                    if (tanggalDari.value && tanggalSampai.value) filterForm.submit();
+                });
+            }
+
+            // EVENT DELEGATION untuk tombol detail — lebih robust untuk tabel yang paging/refresh
+            const bukuTamuTable = document.getElementById('bukuTamuTable');
+            if (bukuTamuTable) {
+                bukuTamuTable.addEventListener('click', function (e) {
+                    const btn = e.target.closest('.btn-detail');
+                    if (!btn) return; // bukan klik pada tombol detail
+
+                    // Jika tombol sedang loading, cegah multi-click
+                    if (btn.dataset.loading === '1') {
+                        e.preventDefault();
+                        return;
                     }
-                })
-                .catch(err => console.error('Error updating statistics:', err));
-        }
 
-        // schedule refresh
-        setInterval(refreshStatistik, 30000);
-        setTimeout(refreshStatistik, 5000);
-    });
-})();
+                    // Show spinner untuk feedback UX
+                    btn.dataset.loading = '1';
+                    const originalHTML = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+                    // Jika tombol ingin melakukan AJAX (mis. buka modal), kamu bisa tandai dengan data-ajax="true"
+                    if (btn.dataset.ajax === 'true') {
+                        e.preventDefault();
+                        fetch(btn.href, {
+                                credentials: 'same-origin'
+                            })
+                            .then(resp => resp.text())
+                            .then(html => {
+                                // contoh: masukkan ke modal (kamu perlu menyesuaikan modal id)
+                                const modalBody = document.querySelector(
+                                    '#guestDetailModal .modal-body');
+                                if (modalBody) modalBody.innerHTML = html;
+                                // show modal (jika pakai bootstrap)
+                                if (typeof $ !== 'undefined' && typeof $.fn.modal !==
+                                    'undefined') {
+                                    $('#guestDetailModal').modal('show');
+                                } else {
+                                    // fallback: buka new tab
+                                    const w = window.open();
+                                    w.document.write(html);
+                                }
+                            })
+                            .catch(err => {
+                                console.error('Error fetch detail:', err);
+                                alert('Gagal memuat detail tamu.');
+                            })
+                            .finally(() => {
+                                btn.innerHTML = originalHTML;
+                                delete btn.dataset.loading;
+                            });
+                    } else {
+                        // Biarkan browser melakukan navigasi normal ke href.
+                        // Jika kamu ingin memastikan spinner sempat tampil sebelum navigasi (opsional),
+                        // uncomment block di bawah dan gunakan location.href:
+                        //
+                        // e.preventDefault();
+                        // setTimeout(() => { window.location.href = btn.href; }, 120);
+                        //
+                        // Untuk sekarang kita tidak preventDefault agar perilaku link tetap standar.
+                        setTimeout(() => {
+                            // backup: jika setelah 3s halaman belum pindah, restore tombol
+                            if (btn.dataset.loading === '1') {
+                                btn.innerHTML = originalHTML;
+                                delete btn.dataset.loading;
+                            }
+                        }, 3000);
+                    }
+                });
+            }
+
+            // Spinner kecil untuk tombol export di form supaya user tahu sedang bekerja
+            document.querySelectorAll('.form-group .d-flex.flex-wrap.gap-2 a.btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                    // restore setelah 3s (biasanya page akan navigate / download)
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                    }, 3000);
+                });
+            });
+
+            // Statistik auto-refresh (sama logic seperti sebelumnya, tapi bungkus aman)
+            function refreshStatistik() {
+                fetch('{{ route("admin.buku-tamu.statistik") }}', {
+                        credentials: 'same-origin'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success && data.data) {
+                            const stats = data.data;
+                            const setText = (selector, value) => {
+                                const el = document.querySelector(selector);
+                                if (el) el.textContent = value;
+                            };
+                            setText('.card.border-left-primary .h5', stats.total_tamu ? ? '');
+                            setText('.card.border-left-success .h5', stats.total_checkin ? ? '');
+                            setText('.card.border-left-warning .h5', stats.tamu_aktif ? ? '');
+                            setText('.card.border-left-info .h5', stats.tamu_hari_ini ? ? '');
+                        }
+                    })
+                    .catch(err => console.error('Error updating statistics:', err));
+            }
+
+            // schedule refresh
+            setInterval(refreshStatistik, 30000);
+            setTimeout(refreshStatistik, 5000);
+        });
+    })();
+
 </script>
 @endpush

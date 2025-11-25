@@ -88,7 +88,9 @@
                                     <label class="font-weight-bold text-primary">
                                         <i class="fas fa-clock mr-2"></i>Terdaftar
                                     </label>
-                                    <p class="mb-0">{{ $guest->created_at->format('d F Y, H:i') }} WIB</p>
+                                    <p class="mb-0">
+                                        {{ \Carbon\Carbon::parse($guest->created_at)->format('d F Y, H:i') }} WIB
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -110,7 +112,8 @@
                     </div>
                 </div>
                 <div class="col-12">
-                    <div class="card mb-4" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;">
+                    <div class="card mb-4"
+                        style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;">
                         <div class="card-body text-center">
                             <i class="fas fa-star modern-stat-icon"></i>
                             <h3 class="font-weight-bold">{{ $guest->feedbacks->count() }}</h3>
@@ -137,85 +140,57 @@
                 </div>
                 <div class="card-body">
                     @if($guest->attendanceLogs->count() > 0)
-                        <div class="table-responsive">
-                            <table class="table table-hover table-bordered table-striped admin-table">
-                                <thead>
-                                    <tr>
-                                        <th><i class="fas fa-calendar-day mr-2"></i>Tanggal</th>
-                                        <th><i class="fas fa-sign-in-alt mr-2"></i>Check-in</th>
-                                        <th><i class="fas fa-sign-out-alt mr-2"></i>Check-out</th>
-                                        <th><i class="fas fa-info-circle mr-2"></i>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($guest->attendanceLogs as $log)
-                                    <tr>
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <i class="fas fa-calendar text-primary mr-2"></i>
-                                                {{ $log->created_at->format('d M Y') }}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            @if($log->waktu_checkin)
-                                                <span class="badge badge-success px-3 py-2">
-                                                    <i class="fas fa-check mr-1"></i>
-                                                    {{ \Carbon\Carbon::parse($log->waktu_checkin)->format('H:i') }}
-                                                </span>
-                                            @else
-                                                <span class="badge badge-secondary px-3 py-2">
-                                                    <i class="fas fa-minus mr-1"></i>
-                                                    Belum
-                                                </span>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            @if($log->waktu_checkout)
-                                                <span class="badge badge-info px-3 py-2">
-                                                    <i class="fas fa-check mr-1"></i>
-                                                    {{ \Carbon\Carbon::parse($log->waktu_checkout)->format('H:i') }}
-                                                </span>
-                                            @else
-                                                <span class="badge badge-warning px-3 py-2">
-                                                    <i class="fas fa-clock mr-1"></i>
-                                                    Belum
-                                                </span>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            @if($log->status == 'pulang')
-                                                <span class="badge badge-info px-3 py-2">
-                                                    <i class="fas fa-check-circle mr-1"></i>
-                                                    Selesai
-                                                </span>
-                                            @elseif($log->status == 'hadir')
-                                                <span class="badge badge-success px-3 py-2">
-                                                    <i class="fas fa-user-check mr-1"></i>
-                                                    Check-in
-                                                </span>
-                                            @else
-                                                <span class="badge badge-secondary px-3 py-2">
-                                                    <i class="fas fa-hourglass-half mr-1"></i>
-                                                    Belum Check-in
-                                                </span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
+                    {{-- tabel riwayat seperti sudah ada --}}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered table-striped admin-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-calendar-day mr-2"></i>Tanggal</th>
+                                    <th><i class="fas fa-sign-in-alt mr-2"></i>Check-in</th>
+                                    <th><i class="fas fa-sign-out-alt mr-2"></i>Check-out</th>
+                                    <th><i class="fas fa-info-circle mr-2"></i>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($guest->attendanceLogs as $log)
+                                <tr>
+                                    <td>{{ $log->created_at->format('d M Y') }}</td>
+                                    <td>{{ $log->waktu_checkin ? \Carbon\Carbon::parse($log->waktu_checkin)->format('H:i') : '-' }}
+                                    </td>
+                                    <td>{{ $log->waktu_checkout ? \Carbon\Carbon::parse($log->waktu_checkout)->format('H:i') : '-' }}
+                                    </td>
+                                    <td>
+                                        @if($log->status == 'pulang')
+                                        <span class="badge badge-info">Selesai</span>
+                                        @elseif($log->status == 'hadir')
+                                        <span class="badge badge-success">Check-in</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                     @else
-                        <div class="text-center py-5">
-                            <i class="fas fa-history text-muted mb-3" style="font-size: 4rem; opacity: 0.3;"></i>
-                            <h5 class="text-muted">Belum ada riwayat kehadiran</h5>
-                            <p class="text-muted">Tamu belum pernah melakukan check-in</p>
-                        </div>
+                    @if($guest->status == 'gagal')
+                    <div class="text-center py-5">
+                        <i class="fas fa-times-circle text-danger mb-3" style="font-size: 4rem; opacity: 0.7;"></i>
+                        <h5 class="text-danger">Tamu Tidak Hadir</h5>
+                        <p class="text-muted">Tamu ini tidak datang sesuai jadwal (status: gagal)</p>
+                    </div>
+                    @else
+                    <div class="text-center py-5">
+                        <i class="fas fa-history text-muted mb-3" style="font-size: 4rem; opacity: 0.3;"></i>
+                        <h5 class="text-muted">Belum ada riwayat kehadiran</h5>
+                        <p class="text-muted">Tamu belum pernah melakukan check-in</p>
+                    </div>
+                    @endif
                     @endif
                 </div>
             </div>
         </div>
     </div>
+
 
     <!-- Feedback Section -->
     <div class="row">
@@ -232,57 +207,57 @@
                 </div>
                 <div class="card-body">
                     @if($guest->feedbacks->count() > 0)
-                        <div class="row">
-                            @foreach($guest->feedbacks as $feedback)
-                            <div class="col-md-6 mb-4">
-                                <div class="feedback-card border rounded p-4">
-                                    <div class="d-flex justify-content-between align-items-start mb-3">
-                                        <div class="star-rating">
-                                            @for($i = 1; $i <= 5; $i++)
-                                                @if($i <= $feedback->rating)
-                                                    <i class="fas fa-star text-warning"></i>
-                                                @else
-                                                    <i class="far fa-star text-muted"></i>
-                                                @endif
+                    <div class="row">
+                        @foreach($guest->feedbacks as $feedback)
+                        <div class="col-md-6 mb-4">
+                            <div class="feedback-card border rounded p-4">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div class="star-rating">
+                                        @for($i = 1; $i <= 5; $i++) @if($i <=$feedback->rating)
+                                            <i class="fas fa-star text-warning"></i>
+                                            @else
+                                            <i class="far fa-star text-muted"></i>
+                                            @endif
                                             @endfor
                                             <span class="ml-2 font-weight-bold">{{ $feedback->rating }}/5</span>
-                                        </div>
-                                        <small class="text-muted">
-                                            <i class="fas fa-clock mr-1"></i>
-                                            {{ $feedback->created_at->format('d M Y, H:i') }}
-                                        </small>
                                     </div>
-                                    @if($feedback->feedback_text)
-                                        <div class="feedback-text">
-                                            <i class="fas fa-quote-left text-muted mr-2"></i>
-                                            <em>{{ $feedback->feedback_text }}</em>
-                                        </div>
-                                    @endif
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock mr-1"></i>
+                                        {{ $feedback->created_at->format('d M Y, H:i') }}
+                                    </small>
                                 </div>
+                                @if($feedback->feedback_text)
+                                <div class="feedback-text">
+                                    <i class="fas fa-quote-left text-muted mr-2"></i>
+                                    <em>{{ $feedback->feedback_text }}</em>
+                                </div>
+                                @endif
                             </div>
-                            @endforeach
                         </div>
+                        @endforeach
+                    </div>
                     @else
-                        <div class="text-center py-5">
-                            <i class="fas fa-comment-slash text-muted mb-3" style="font-size: 4rem; opacity: 0.3;"></i>
-                            <h5 class="text-muted">Belum ada feedback</h5>
-                            <p class="text-muted">Tamu belum memberikan feedback atau ulasan</p>
-                        </div>
+                    <div class="text-center py-5">
+                        <i class="fas fa-comment-slash text-muted mb-3" style="font-size: 4rem; opacity: 0.3;"></i>
+                        <h5 class="text-muted">Belum ada feedback</h5>
+                        <p class="text-muted">Tamu belum memberikan feedback atau ulasan</p>
+                    </div>
                     @endif
                 </div>
             </div>
         </div>
     </div>
 
+
     <!-- Action Buttons -->
     <div class="row">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
-                <a href="{{ route('admin.buku-tamu') }}" class="btn btn-secondary">
+                <a href="{{ route('admin.buku-tamu') }}" class="btn btn-secondary" style="background: #334eac">
                     <i class="fas fa-arrow-left mr-2"></i>
                     Kembali ke Buku Tamu
                 </a>
-                <div>
+                <!-- <div>
                     <button class="btn btn-primary mr-2">
                         <i class="fas fa-print mr-2"></i>
                         Cetak Detail
@@ -291,7 +266,7 @@
                         <i class="fas fa-download mr-2"></i>
                         Export PDF
                     </button>
-                </div>
+                </div> -->
             </div>
         </div>
     </div>
@@ -439,19 +414,20 @@
         .container-fluid {
             padding: 1rem;
         }
-        
+
         .card {
             margin-bottom: 1rem;
         }
-        
+
         .d-flex.justify-content-between {
             flex-direction: column;
             gap: 1rem;
         }
-        
+
         .modern-stat-card .card-body {
             padding: 1.5rem;
         }
     }
+
 </style>
 @endpush

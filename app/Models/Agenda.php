@@ -43,4 +43,8 @@ public function getLocationAttribute()
 {
     return $this->attributes['location'] ?? $this->attributes['lokasi'] ?? null;
 }
+public function reservation()
+{
+    return $this->belongsTo(Reservation::class);
+}
 }

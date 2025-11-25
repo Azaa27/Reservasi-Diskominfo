@@ -9,6 +9,7 @@ use App\Models\AttendanceLog;
 use App\Models\Reservation;
 use App\Models\Feedback;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class AdminController extends Controller
 {
@@ -18,11 +19,11 @@ class AdminController extends Controller
     public function bukuTamu(Request $request)
     {
         try {
-            // Query untuk mendapatkan data tamu dengan attendance logs (tanpa duplikasi)
-            $query = DB::table('guests')
+            // Query tamu manual (guest)
+            $queryGuests = DB::table('guests')
                 ->leftJoin('attendance_logs', function($join) {
                     $join->on('guests.id', '=', 'attendance_logs.guest_id')
-                         ->whereRaw('attendance_logs.id = (SELECT MAX(id) FROM attendance_logs al WHERE al.guest_id = guests.id)');
+                        ->whereRaw('attendance_logs.id = (SELECT MAX(id) FROM attendance_logs al WHERE al.guest_id = guests.id)');
                 })
                 ->select(
                     'guests.id',
@@ -34,42 +35,47 @@ class AdminController extends Controller
                     'guests.tanggal',
                     'guests.jam',
                     'guests.barcode',
+                    'guests.ticket_number',
                     'guests.foto_wajah',
                     'guests.created_at as tgl_registrasi',
                     'attendance_logs.waktu_checkin',
                     'attendance_logs.waktu_checkout',
-                    'attendance_logs.status as status_attendance'
-                )
-                ->orderBy('guests.created_at', 'desc');
+                    DB::raw("attendance_logs.status as status_attendance"),
+                    DB::raw("'guest' as sumber")
+                );
 
-            // Filter berdasarkan parameter yang diberikan
-            if ($request->filled('tanggal_dari') && $request->filled('tanggal_sampai')) {
-                $query->whereBetween('guests.created_at', [
-                    $request->tanggal_dari . ' 00:00:00',
-                    $request->tanggal_sampai . ' 23:59:59'
-                ]);
-            } elseif ($request->filled('tanggal_dari')) {
-                $query->whereDate('guests.created_at', '>=', $request->tanggal_dari);
-            } elseif ($request->filled('tanggal_sampai')) {
-                $query->whereDate('guests.created_at', '<=', $request->tanggal_sampai);
-            }
+            // Query untuk reservasi gagal
+            $queryReservations = DB::table('reservations')
+                ->where('status', 'gagal')
+                ->select(
+                    'reservations.id',
+                    'reservations.name as nama',
+                    'reservations.email',
+                    'reservations.whatsapp_number as no_hp', // ✅ fix
+                    'reservations.instansi',
+                    'reservations.purpose as keperluan',
+                    'reservations.date_confirmed as tanggal',
+                    'reservations.time_confirmed as jam',
+                    'reservations.ticket_number as barcode', // ✅ fix
+                    'reservations.ticket_number',
+                    DB::raw("NULL as foto_wajah"),
+                    'reservations.created_at as tgl_registrasi',
+                    DB::raw("NULL as waktu_checkin"),
+                    DB::raw("NULL as waktu_checkout"),
+                    DB::raw("'gagal' as status_attendance"),
+                    DB::raw("'reservation' as sumber")
+                );
 
-            if ($request->filled('status')) {
-                $query->where('attendance_logs.status', $request->status);
-            }
+            // Gabungkan query guest + reservasi gagal
+            $unionQuery = $queryGuests->unionAll($queryReservations);
 
-            if ($request->filled('instansi')) {
-                $query->where('guests.instansi', 'like', '%' . $request->instansi . '%');
-            }
+            // Bungkus union biar bisa di-order & paginate
+            $bukuTamu = DB::table(DB::raw("({$unionQuery->toSql()}) as combined"))
+                ->mergeBindings($unionQuery)
+                ->orderBy('tgl_registrasi', 'desc')
+                ->paginate(20);
 
-            if ($request->filled('nama')) {
-                $query->where('guests.nama', 'like', '%' . $request->nama . '%');
-            }
-
-            // Pagination
-            $bukuTamu = $query->paginate(20);
-
-            // Statistik dari database nyata - selalu up-to-date
+            // Statistik tetap sama
             $statistik = [
                 'total_tamu' => Guest::count(),
                 'total_checkin' => AttendanceLog::whereNotNull('waktu_checkin')->count(),
@@ -91,389 +97,25 @@ class AdminController extends Controller
             ];
 
             return view('admin.buku-tamu.index', compact('bukuTamu', 'statistik'));
-            
+
         } catch (\Exception $e) {
+            dd($e);
             \Log::error('Error in bukuTamu: ' . $e->getMessage());
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
+
+
 
     /**
      * Show detailed information of a guest
      */
     public function showGuestDetail($id)
     {
-        try {
-            $guest = Guest::with(['attendanceLogs', 'feedbacks'])->findOrFail($id);
-            
-            return view('admin.buku-tamu.detail', compact('guest'));
-            
-        } catch (\Exception $e) {
-            \Log::error('Error in showGuestDetail: ' . $e->getMessage());
-            return back()->with('error', 'Tamu tidak ditemukan');
-        }
-    }
+        $guest = Guest::with(['feedbacks', 'latestAttendanceLog'])
+                    ->findOrFail($id);
 
-    /**
-     * Export guest book data to Excel format (using CSV with .xlsx extension)
-     */
-    public function exportBukuTamuExcel(Request $request)
-    {
-        try {
-            $query = DB::table('guests')
-                ->leftJoin('attendance_logs', function($join) {
-                    $join->on('guests.id', '=', 'attendance_logs.guest_id')
-                         ->whereRaw('attendance_logs.id = (SELECT MAX(id) FROM attendance_logs al WHERE al.guest_id = guests.id)');
-                })
-                ->select(
-                    'guests.nama',
-                    'guests.email',
-                    'guests.no_hp',
-                    'guests.instansi',
-                    'guests.keperluan',
-                    'guests.tanggal',
-                    'guests.jam',
-                    'guests.barcode',
-                    'guests.created_at as tgl_registrasi',
-                    'attendance_logs.waktu_checkin',
-                    'attendance_logs.waktu_checkout',
-                    'attendance_logs.status as status_attendance'
-                )
-                ->orderBy('guests.created_at', 'desc');
-
-            // Apply same filters as in bukuTamu method
-            if ($request->filled('tanggal_dari') && $request->filled('tanggal_sampai')) {
-                $query->whereBetween('guests.created_at', [
-                    $request->tanggal_dari . ' 00:00:00',
-                    $request->tanggal_sampai . ' 23:59:59'
-                ]);
-            } elseif ($request->filled('tanggal_dari')) {
-                $query->whereDate('guests.created_at', '>=', $request->tanggal_dari);
-            } elseif ($request->filled('tanggal_sampai')) {
-                $query->whereDate('guests.created_at', '<=', $request->tanggal_sampai);
-            }
-
-            if ($request->filled('status')) {
-                $query->where('attendance_logs.status', $request->status);
-            }
-
-            if ($request->filled('instansi')) {
-                $query->where('guests.instansi', 'like', '%' . $request->instansi . '%');
-            }
-
-            if ($request->filled('nama')) {
-                $query->where('guests.nama', 'like', '%' . $request->nama . '%');
-            }
-
-            $data = $query->get();
-
-            // Generate filename with timestamp and filters
-            $filename = 'buku_tamu_excel_';
-            if ($request->filled('tanggal_dari') && $request->filled('tanggal_sampai')) {
-                $filename .= \Carbon\Carbon::parse($request->tanggal_dari)->format('Ymd') . '_' . 
-                           \Carbon\Carbon::parse($request->tanggal_sampai)->format('Ymd') . '_';
-            }
-            $filename .= date('Y-m-d_H-i-s') . '.csv';
-            
-            $headers = [
-                'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
-                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-                'Cache-Control' => 'no-cache, no-store, must-revalidate',
-                'Pragma' => 'no-cache',
-                'Expires' => '0'
-            ];
-
-            $callback = function() use ($data, $request) {
-                $file = fopen('php://output', 'w');
-                
-                // Add BOM for UTF-8 to ensure proper character encoding in Excel
-                fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
-                
-                // Add export metadata with Excel-friendly formatting
-                fputcsv($file, ['LAPORAN BUKU TAMU - DINAS KOMUNIKASI DAN INFORMATIKA'], "\t");
-                fputcsv($file, [''], "\t");
-                fputcsv($file, ['Diekspor pada', date('d/m/Y H:i:s')], "\t");
-                fputcsv($file, ['Total Data', count($data) . ' pengunjung'], "\t");
-                fputcsv($file, ['Format', 'Excel-Compatible CSV'], "\t");
-                
-                // Add applied filters
-                if ($request->filled('tanggal_dari') || $request->filled('tanggal_sampai') || 
-                    $request->filled('status') || $request->filled('instansi') || $request->filled('nama')) {
-                    fputcsv($file, [''], "\t");
-                    fputcsv($file, ['FILTER YANG DITERAPKAN:'], "\t");
-                    
-                    if ($request->filled('tanggal_dari')) {
-                        fputcsv($file, ['Tanggal Dari', \Carbon\Carbon::parse($request->tanggal_dari)->format('d/m/Y')], "\t");
-                    }
-                    if ($request->filled('tanggal_sampai')) {
-                        fputcsv($file, ['Tanggal Sampai', \Carbon\Carbon::parse($request->tanggal_sampai)->format('d/m/Y')], "\t");
-                    }
-                    if ($request->filled('status')) {
-                        fputcsv($file, ['Status', ucfirst($request->status)], "\t");
-                    }
-                    if ($request->filled('instansi')) {
-                        fputcsv($file, ['Instansi', $request->instansi], "\t");
-                    }
-                    if ($request->filled('nama')) {
-                        fputcsv($file, ['Nama', $request->nama], "\t");
-                    }
-                }
-                
-                fputcsv($file, [''], "\t");
-                fputcsv($file, ['DATA PENGUNJUNG:'], "\t");
-                fputcsv($file, [''], "\t");
-                
-                // CSV Header with tab separator for better Excel formatting
-                fputcsv($file, [
-                    'No',
-                    'Nama Lengkap',
-                    'Email',
-                    'Nomor HP',
-                    'Instansi/Organisasi',
-                    'Keperluan Kunjungan',
-                    'Tanggal Kunjungan',
-                    'Jam Kunjungan',
-                    'Kode Barcode',
-                    'Tanggal Registrasi',
-                    'Waktu Check-in',
-                    'Waktu Check-out',
-                    'Status Kunjungan',
-                    'Durasi Kunjungan (menit)'
-                ], "\t");
-
-                // CSV Data
-                foreach ($data as $index => $row) {
-                    // Calculate duration if both check-in and check-out exist
-                    $durasi = '';
-                    if ($row->waktu_checkin && $row->waktu_checkout) {
-                        $checkin = \Carbon\Carbon::parse($row->waktu_checkin);
-                        $checkout = \Carbon\Carbon::parse($row->waktu_checkout);
-                        $durasi = $checkin->diffInMinutes($checkout);
-                    }
-                    
-                    // Status mapping
-                    $status = 'Belum Check-in';
-                    if ($row->status_attendance === 'pulang') {
-                        $status = 'Selesai Berkunjung';
-                    } elseif ($row->status_attendance === 'hadir') {
-                        $status = 'Sedang Berkunjung';
-                    }
-                    
-                    fputcsv($file, [
-                        $index + 1,
-                        $row->nama,
-                        $row->email,
-                        "'" . $row->no_hp, // Add apostrophe to prevent Excel from treating as number
-                        $row->instansi,
-                        $row->keperluan,
-                        $row->tanggal ? \Carbon\Carbon::parse($row->tanggal)->format('d/m/Y') : '',
-                        $row->jam,
-                        $row->barcode,
-                        $row->tgl_registrasi ? \Carbon\Carbon::parse($row->tgl_registrasi)->format('d/m/Y H:i') : '',
-                        $row->waktu_checkin ? \Carbon\Carbon::parse($row->waktu_checkin)->format('d/m/Y H:i') : 'Belum Check-in',
-                        $row->waktu_checkout ? \Carbon\Carbon::parse($row->waktu_checkout)->format('d/m/Y H:i') : 'Belum Check-out',
-                        $status,
-                        $durasi
-                    ], "\t");
-                }
-                
-                // Add summary statistics at the end
-                fputcsv($file, [''], "\t");
-                fputcsv($file, ['RINGKASAN STATISTIK:'], "\t");
-                fputcsv($file, ['Total Pengunjung', count($data)], "\t");
-                fputcsv($file, ['Yang Sudah Check-in', collect($data)->where('waktu_checkin', '!=', null)->count()], "\t");
-                fputcsv($file, ['Yang Sudah Check-out', collect($data)->where('waktu_checkout', '!=', null)->count()], "\t");
-                fputcsv($file, ['Yang Masih Berkunjung', collect($data)->where('status_attendance', 'hadir')->count()], "\t");
-
-                fclose($file);
-            };
-
-            return response()->stream($callback, 200, $headers);
-
-        } catch (\Exception $e) {
-            \Log::error('Error in exportBukuTamuExcel: ' . $e->getMessage());
-            return back()->with('error', 'Gagal mengexport Excel: ' . $e->getMessage());
-        }
-    }
-
-    /**
-     * Export guest book data to CSV
-     */
-    public function exportBukuTamu(Request $request)
-    {
-        try {
-            $query = DB::table('guests')
-                ->leftJoin('attendance_logs', function($join) {
-                    $join->on('guests.id', '=', 'attendance_logs.guest_id')
-                         ->whereRaw('attendance_logs.id = (SELECT MAX(id) FROM attendance_logs al WHERE al.guest_id = guests.id)');
-                })
-                ->select(
-                    'guests.nama',
-                    'guests.email',
-                    'guests.no_hp',
-                    'guests.instansi',
-                    'guests.keperluan',
-                    'guests.tanggal',
-                    'guests.jam',
-                    'guests.barcode',
-                    'guests.created_at as tgl_registrasi',
-                    'attendance_logs.waktu_checkin',
-                    'attendance_logs.waktu_checkout',
-                    'attendance_logs.status as status_attendance'
-                )
-                ->orderBy('guests.created_at', 'desc');
-
-            // Apply same filters as in bukuTamu method
-            if ($request->filled('tanggal_dari') && $request->filled('tanggal_sampai')) {
-                $query->whereBetween('guests.created_at', [
-                    $request->tanggal_dari . ' 00:00:00',
-                    $request->tanggal_sampai . ' 23:59:59'
-                ]);
-            } elseif ($request->filled('tanggal_dari')) {
-                $query->whereDate('guests.created_at', '>=', $request->tanggal_dari);
-            } elseif ($request->filled('tanggal_sampai')) {
-                $query->whereDate('guests.created_at', '<=', $request->tanggal_sampai);
-            }
-
-            if ($request->filled('status')) {
-                $query->where('attendance_logs.status', $request->status);
-            }
-
-            if ($request->filled('instansi')) {
-                $query->where('guests.instansi', 'like', '%' . $request->instansi . '%');
-            }
-
-            if ($request->filled('nama')) {
-                $query->where('guests.nama', 'like', '%' . $request->nama . '%');
-            }
-
-            $data = $query->get();
-
-            // Generate filename with timestamp and filters
-            $filename = 'buku_tamu_';
-            if ($request->filled('tanggal_dari') && $request->filled('tanggal_sampai')) {
-                $filename .= \Carbon\Carbon::parse($request->tanggal_dari)->format('Ymd') . '_' . 
-                           \Carbon\Carbon::parse($request->tanggal_sampai)->format('Ymd') . '_';
-            }
-            $filename .= date('Y-m-d_H-i-s') . '.csv';
-            
-            $headers = [
-                'Content-Type' => 'text/csv; charset=UTF-8',
-                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-                'Cache-Control' => 'no-cache, no-store, must-revalidate',
-                'Pragma' => 'no-cache',
-                'Expires' => '0'
-            ];
-
-            $callback = function() use ($data, $request) {
-                $file = fopen('php://output', 'w');
-                
-                // Add BOM for UTF-8 to ensure proper character encoding in Excel
-                fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
-                
-                // Add export metadata
-                fputcsv($file, ['LAPORAN BUKU TAMU - DINAS KOMUNIKASI DAN INFORMATIKA']);
-                fputcsv($file, ['']);
-                fputcsv($file, ['Diekspor pada', date('d/m/Y H:i:s')]);
-                fputcsv($file, ['Total Data', count($data) . ' pengunjung']);
-                
-                // Add applied filters
-                if ($request->filled('tanggal_dari') || $request->filled('tanggal_sampai') || 
-                    $request->filled('status') || $request->filled('instansi') || $request->filled('nama')) {
-                    fputcsv($file, ['']);
-                    fputcsv($file, ['FILTER YANG DITERAPKAN:']);
-                    
-                    if ($request->filled('tanggal_dari')) {
-                        fputcsv($file, ['Tanggal Dari', \Carbon\Carbon::parse($request->tanggal_dari)->format('d/m/Y')]);
-                    }
-                    if ($request->filled('tanggal_sampai')) {
-                        fputcsv($file, ['Tanggal Sampai', \Carbon\Carbon::parse($request->tanggal_sampai)->format('d/m/Y')]);
-                    }
-                    if ($request->filled('status')) {
-                        fputcsv($file, ['Status', ucfirst($request->status)]);
-                    }
-                    if ($request->filled('instansi')) {
-                        fputcsv($file, ['Instansi', $request->instansi]);
-                    }
-                    if ($request->filled('nama')) {
-                        fputcsv($file, ['Nama', $request->nama]);
-                    }
-                }
-                
-                fputcsv($file, ['']);
-                fputcsv($file, ['DATA PENGUNJUNG:']);
-                
-                // CSV Header
-                fputcsv($file, [
-                    'No',
-                    'Nama Lengkap',
-                    'Email',
-                    'Nomor HP',
-                    'Instansi/Organisasi',
-                    'Keperluan Kunjungan',
-                    'Tanggal Kunjungan',
-                    'Jam Kunjungan',
-                    'Kode Barcode',
-                    'Tanggal Registrasi',
-                    'Waktu Check-in',
-                    'Waktu Check-out',
-                    'Status Kunjungan',
-                    'Durasi Kunjungan (menit)'
-                ]);
-
-                // CSV Data
-                foreach ($data as $index => $row) {
-                    // Calculate duration if both check-in and check-out exist
-                    $durasi = '';
-                    if ($row->waktu_checkin && $row->waktu_checkout) {
-                        $checkin = \Carbon\Carbon::parse($row->waktu_checkin);
-                        $checkout = \Carbon\Carbon::parse($row->waktu_checkout);
-                        $durasi = $checkin->diffInMinutes($checkout) . ' menit';
-                    }
-                    
-                    // Status mapping
-                    $status = 'Belum Check-in';
-                    if ($row->status_attendance === 'pulang') {
-                        $status = 'Selesai Berkunjung';
-                    } elseif ($row->status_attendance === 'hadir') {
-                        $status = 'Sedang Berkunjung';
-                    }
-                    
-                    fputcsv($file, [
-                        $index + 1,
-                        $row->nama,
-                        $row->email,
-                        $row->no_hp,
-                        $row->instansi,
-                        $row->keperluan,
-                        $row->tanggal ? \Carbon\Carbon::parse($row->tanggal)->format('d/m/Y') : '',
-                        $row->jam,
-                        $row->barcode,
-                        $row->tgl_registrasi ? \Carbon\Carbon::parse($row->tgl_registrasi)->format('d/m/Y H:i') : '',
-                        $row->waktu_checkin ? \Carbon\Carbon::parse($row->waktu_checkin)->format('d/m/Y H:i') : 'Belum Check-in',
-                        $row->waktu_checkout ? \Carbon\Carbon::parse($row->waktu_checkout)->format('d/m/Y H:i') : 'Belum Check-out',
-                        $status,
-                        $durasi
-                    ]);
-                }
-                
-                // Add summary statistics at the end
-                fputcsv($file, ['']);
-                fputcsv($file, ['RINGKASAN STATISTIK:']);
-                fputcsv($file, ['Total Pengunjung', count($data)]);
-                fputcsv($file, ['Yang Sudah Check-in', collect($data)->where('waktu_checkin', '!=', null)->count()]);
-                fputcsv($file, ['Yang Sudah Check-out', collect($data)->where('waktu_checkout', '!=', null)->count()]);
-                fputcsv($file, ['Yang Masih Berkunjung', collect($data)->where('status_attendance', 'hadir')->count()]);
-
-                fclose($file);
-            };
-
-            return response()->stream($callback, 200, $headers);
-
-        } catch (\Exception $e) {
-            \Log::error('Error in exportBukuTamu: ' . $e->getMessage());
-            return back()->with('error', 'Gagal mengexport data: ' . $e->getMessage());
-        }
+        return view('admin.buku-tamu.detail', compact('guest'));
     }
 
     /**
@@ -580,6 +222,99 @@ class AdminController extends Controller
         }
     }
 
+
+    /**
+     * Validasi check-in tamu
+     */
+    public function validateCheckin(Request $request)
+    {
+        $barcode = $request->barcode;
+
+        // cari tamu berdasarkan barcode
+        $guest = Guest::where('barcode', $barcode)->first();
+
+        if (!$guest) {
+            return response()->json(['message' => 'Tamu tidak ditemukan'], 404);
+        }
+
+        // ambil reservasi terkait
+        $reservation = Reservation::where('id', $guest->reservation_id)->first();
+
+        if (!$reservation) {
+            return response()->json(['message' => 'Reservasi tidak ditemukan'], 404);
+        }
+
+        // ✅ validasi: hanya bisa check-in pada hari H sesuai date_confirmed
+        $today = now()->toDateString();
+        if ($reservation->date_confirmed !== $today) {
+            return response()->json([
+                'message' => 'Check-in hanya bisa dilakukan pada tanggal kunjungan: '
+                        . \Carbon\Carbon::parse($reservation->date_confirmed)->translatedFormat('d F Y')
+            ], 400);
+        }
+
+        // cek apakah sudah pernah check-in
+        $alreadyCheckin = AttendanceLog::where('guest_id', $guest->id)
+            ->where('reservation_id', $reservation->id)
+            ->whereNotNull('waktu_checkin')
+            ->exists();
+
+        if ($alreadyCheckin) {
+            return response()->json(['message' => 'Tamu sudah check-in sebelumnya'], 400);
+        }
+
+        // simpan log check-in
+        AttendanceLog::create([
+            'guest_id'       => $guest->id,
+            'reservation_id' => $reservation->id,
+            'waktu_checkin'  => now(),
+            'status'         => 'hadir',
+        ]);
+
+        return response()->json(['message' => 'Check-in berhasil']);
+    }
+
+    /**
+     * Validasi check-out tamu
+     */
+    public function validateCheckout(Request $request, $ticket_number)
+{
+    $reservation = Reservation::where('ticket_number', $ticket_number)->first();
+
+    if (!$reservation) {
+        return redirect()->back()->with('error', 'Reservasi tidak ditemukan.');
+    }
+
+    $attendance = $reservation->latestAttendanceLog; // ambil log terbaru
+
+    if (!$attendance) {
+        return redirect()->back()->with('error', 'Tamu belum melakukan check-in.');
+    }
+
+    if ($attendance->waktu_checkout) {
+        return redirect()->back()->with('info', 'Tamu sudah melakukan checkout sebelumnya.');
+    }
+
+    // ✅ CEK FEEDBACK DULU
+    $guest = Guest::find($attendance->guest_id);
+
+    $feedbackExists = Feedback::where('guest_id', $guest->id)
+        ->whereDate('created_at', now()->toDateString()) // opsional: hanya feedback hari ini
+        ->exists();
+
+    if (!$feedbackExists) {
+        return redirect()->back()->with('error', 'Tamu belum mengisi feedback, tidak dapat melakukan checkout.');
+    }
+
+    // ✅ Jika sudah isi feedback, lanjut checkout
+    $attendance->update([
+        'waktu_checkout' => Carbon::now(),
+        'status' => 'pulang'
+    ]);
+
+    return redirect()->back()->with('success', 'Checkout berhasil pada ' . now()->format('d/m/Y H:i'));
+}
+
     /**
      * Get statistics for dashboard
      */
@@ -617,5 +352,36 @@ class AdminController extends Controller
                 'error' => $e->getMessage()
             ], 500);
         }
+    }
+    public function detailTamu($id)
+    {
+        // Coba cari data di Guest (tamu hadir)
+        $guest = Guest::with(['attendanceLogs', 'feedbacks'])->find($id);
+
+        if (!$guest) {
+            // Kalau tidak ada di Guest, coba ambil dari Reservation (tamu gagal)
+            $reservation = Reservation::findOrFail($id);
+
+            // Buat object mirip Guest supaya view tidak error
+            $guest = (object)[
+                'id' => $reservation->id,
+                'nama' => $reservation->name,
+                'email' => $reservation->email,
+                'no_hp' => $reservation->whatsapp_number,
+                'instansi' => $reservation->instansi,
+                'keperluan' => $reservation->purpose,
+                'tanggal' => $reservation->date_confirmed,
+                'jam' => $reservation->time_confirmed,
+                'barcode' => $reservation->ticket_number,
+                'status' => $reservation->status,
+                'created_at' => $reservation->created_at,
+
+                // Biar kompatibel dengan blade
+                'attendanceLogs' => collect(), 
+                'feedbacks' => collect(),
+            ];
+        }
+
+        return view('admin.buku-tamu.detail', compact('guest'));
     }
 }

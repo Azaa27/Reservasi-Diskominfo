@@ -53,7 +53,7 @@ function togglePasswordVisibility() {
 }
 
 // Toastr notification for auth (login, verification, etc)
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     var alertDiv = document.getElementById('auth-alert');
     if (alertDiv) {
         var type = alertDiv.getAttribute('data-type');
@@ -75,13 +75,13 @@ document.addEventListener('DOMContentLoaded', function() {
             showMethod: "fadeIn",
             hideMethod: "fadeOut"
         };
-        if(type === 'success') {
+        if (type === 'success') {
             toastr.success(message);
-        } else if(type === 'error') {
+        } else if (type === 'error') {
             toastr.error(message);
-        } else if(type === 'info') {
+        } else if (type === 'info') {
             toastr.info(message);
-        } else if(type === 'warning') {
+        } else if (type === 'warning') {
             toastr.warning(message);
         }
     }

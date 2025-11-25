@@ -14,11 +14,15 @@ return new class extends Migration
             $table->foreignId('reservation_id')->nullable()->constrained('reservations')->onDelete('cascade');
             $table->dateTime('waktu_checkin');
             $table->dateTime('waktu_checkout')->nullable();
-            $table->string('foto_wajah')->nullable(); // path file foto saat checkin
+            $table->string('foto_wajah')->nullable(); // path file foto saat check-in
             $table->enum('status', ['hadir', 'pulang'])->default('hadir');
             $table->timestamps();
+
+            $table->index('waktu_checkin');
+            $table->index('status');
         });
     }
+
     public function down(): void
     {
         Schema::dropIfExists('attendance_logs');

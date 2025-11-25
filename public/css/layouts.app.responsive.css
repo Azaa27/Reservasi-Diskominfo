@@ -9,38 +9,63 @@
     .home .text-two {
         font-size: 70px;
     }
+
     .home .text-three {
         font-size: 35px;
     }
+
     .search-input {
         width: 250px;
     }
+
     section .content {
         width: 90%;
     }
+
     .about .content {
         flex-direction: column;
         align-items: center;
     }
+
     .content .informasi {
         width: 100%;
         margin-bottom: 2rem;
     }
+
     .about .boxes {
         width: 100%;
     }
+
     .about .boxes .box {
         width: calc(100% / 2 - 10px);
     }
+
     .services .boxes .box {
         width: calc(100% / 2 - 10px);
     }
 }
 
 /* Layar maksimal 992px */
+/* Umum untuk max-width 992px */
 @media (max-width: 992px) {
     nav .navbar .logo {
         width: 20%;
+    }
+
+    .home .home-content .text {
+        margin-bottom: 20%;
+    }
+
+    .home .home-content .button form {
+        margin-top: 8%;
+    }
+
+    .home .home-content .button form input {
+        width: 70%;
+    }
+
+    .home .home-content .button .search-button {
+        margin-top: -10px;
     }
 
     .about .content {
@@ -88,14 +113,84 @@
         margin-top: 20px;
         text-align: center;
     }
+
+    .contact .content {
+        display: block;
+        text-align: center;
+    }
+
+    .contact .logo img {
+        width: 50%;
+    }
+
+    .contact .content .left {
+        width: 100%;
+        margin-bottom: 15%;
+    }
+
+    .contact .content .right {
+        width: 100%;
+    }
+
+    .sosmed {
+        width: 80%;
+        margin: auto;
+    }
+
+    .sosmed .social-icons a {
+        margin: 10px 10px;
+    }
+
+    .contact .content .feedback {
+        width: 70%;
+        margin: auto;
+        margin-top: 10%;
+        margin-bottom: -2.9%;
+    }
+
+    .feedback h2 {
+        margin-bottom: 5%;
+    }
 }
 
-/* Layar maksimal 768px (Tablet dan Smartphone) */
+/* Tambahan untuk max-width 768px */
 @media (max-width: 768px) {
+    .form-card-container {
+        flex-direction: column;
+    }
+
+    .card-box {
+        width: 100%;
+    }
+
+    .search-form,
+    .feedback-form .form-input {
+        flex-direction: column;
+    }
+
+    .search-form input,
+    .feedback-form input,
+    .search-form button,
+    .feedback-form .btn-input {
+        border-radius: 10px !important;
+        width: 100%;
+    }
+
+    .home .text {
+        text-align: center;
+    }
 
     .about .boxes .box,
     .services .boxes .box {
         width: 100%;
+    }
+
+    .wrapper .card-list {
+        margin-bottom: 12%;
+    }
+
+    .waktuPelayanan {
+        margin-top: 10%;
     }
 
     .waktuPelayanan th,
@@ -115,9 +210,13 @@
     .home .text-four {
         font-size: 18px;
     }
+
+    .services {
+        margin-top: -10%;
+    }
 }
 
-/* Layar maksimal 576px (Smartphone kecil) */
+/* Tambahan untuk max-width 576px */
 @media (max-width: 576px) {
     nav .navbar .logo {
         width: 40%;

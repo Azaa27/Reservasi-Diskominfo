@@ -2,13 +2,9 @@
 <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
 
     <!-- Sidebar Toggle (Topbar) -->
-    <!-- <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
-        <i class="fa fa-bars"></i>
-    </button> -->
-
     <a class="sidebar-brand d-flex align-items-center justify-content-center" href="{{ url('/admin/dashboard') }}">
         <div class="sidebar-brand-icon">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo" width="15%">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo" class="topbar-logo">
         </div>
     </a>
 
@@ -28,12 +24,12 @@
             <!-- Dropdown - Alerts -->
             <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
                 aria-labelledby="alertsDropdown">
-                <h6 class="dropdown-header" style="background-color: #7B1FA2; color: white;">
+                <h6 class="dropdown-header" style="background-color: #334eac; color: white;">
                     Notifikasi Reservasi
                 </h6>
                 <a class="dropdown-item d-flex align-items-center" href="{{ route('admin.reservations.index') }}">
                     <div class="mr-3">
-                        <div class="icon-circle" style="background-color: #7B1FA2;">
+                        <div class="icon-circle" style="background-color: #334eac;">
                             <i class="fas fa-clock text-white"></i>
                         </div>
                     </div>
@@ -43,7 +39,7 @@
                     </div>
                 </a>
 
-                <a class="dropdown-item text-center small" style="color: #7B1FA2"
+                <a class="dropdown-item text-center small" style="color: #334eac"
                     href="{{ route('admin.reservations.index') }}">Lihat Semua Reservasi</a>
             </div>
         </li>
@@ -71,3 +67,24 @@
     </ul>
 </nav>
 <!-- End of Topbar -->
+
+<style>
+    .topbar-logo {
+        max-height: 50px;   /* batas tinggi maksimal */
+        height: auto;
+        width: auto;
+    }
+
+    /* Responsif di layar kecil */
+    @media (max-width: 768px) {
+        .topbar-logo {
+            max-height: 40px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .topbar-logo {
+            max-height: 30px;
+        }
+    }
+</style>

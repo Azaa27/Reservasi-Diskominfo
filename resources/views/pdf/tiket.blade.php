@@ -238,7 +238,7 @@
             }
             }
             @endphp
-            <p style="margin-top:15px; text-align:center;"><strong>Kode Tiket:
+            <p style="margin-top:15px; text-align:center;"><strong>No Tiket :
                     {{ $reservation->ticket_number }}</strong></p>
         </div>
         @endif

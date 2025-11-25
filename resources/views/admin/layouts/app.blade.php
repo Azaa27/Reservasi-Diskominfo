@@ -9,6 +9,7 @@
     <meta name="author" content="">
 
     <title>@yield('title', 'Admin Diskominfo')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-2.png') }}">
 
     <!-- Custom fonts for this template-->
     <link href="{{ asset('vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet" type="text/css">
@@ -59,7 +60,6 @@
             font-weight: 600;
             font-size: 1.1rem;
         }
-
 
         .nav-item .nav-link {
             padding: 0.65rem 1.25rem;
@@ -561,10 +561,7 @@
 
             </div>
             <!-- End of Main Content -->
-
-            <!-- Footer -->
-            @include('admin.partials.footer')
-
+             
         </div>
         <!-- End of Content Wrapper -->
 

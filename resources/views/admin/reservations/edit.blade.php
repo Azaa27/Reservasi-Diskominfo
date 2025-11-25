@@ -106,8 +106,8 @@
                             @enderror
                         </div>
 
-                        <button type="submit" class="btn btn-primary">Update</button>
-                        <a href="{{ route('admin.reservations.index') }}" class="btn btn-secondary">Batal</a>
+                        <a href="{{ route('admin.reservations.index') }}" class="btn btn-secondary" style="background: #334eac;">Batal</a>
+                        <button type="submit" class="btn btn-primary" style="background: #334eac;">Update</button>
                     </form>
                 </div>
             </div>

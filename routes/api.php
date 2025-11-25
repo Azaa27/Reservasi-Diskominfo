@@ -10,7 +10,7 @@ use App\Http\Controllers\Api\GuestController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\FeedbackController;
 use App\Http\Controllers\Admin\AdminController;
-// use App\Http\Controllers\Api\ReservationController;
+use App\Http\Controllers\Api\AgendaController;
 
 Route::post('/whatsapp/webhook', [WhatsappWebhookController::class, 'handle'])
     ->withoutMiddleware('*'); // pastikan semua middleware dinonaktifkan
@@ -114,3 +114,5 @@ Route::get('/reservasi/validasi/{ticket}', function ($ticket) {
         ]
     ]);
 });
+
+Route::get('/agenda', [AgendaController::class, 'index']);

@@ -3,7 +3,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const area = document.getElementById("umkmAreaChart");
     if (area) {
         let umkmDataJson = document.getElementById('umkmPerBulanData');
-        let chartData = { labels: [], data: [] };
+        let chartData = {
+            labels: [],
+            data: []
+        };
         if (umkmDataJson) {
             try {
                 chartData = JSON.parse(umkmDataJson.textContent);
@@ -15,20 +18,22 @@ document.addEventListener("DOMContentLoaded", function () {
                 labels: chartData.labels.length ? chartData.labels : [
                     "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
                 ],
-                datasets: [
-                    {
-                        label: "UMKM Baru",
-                        data: chartData.data.length ? chartData.data : [0,0,0,0,0,0,0,0,0,0,0,0],
-                        backgroundColor: "rgba(78, 115, 223, 0.05)",
-                        borderColor: "rgba(78, 115, 223, 1)",
-                        borderWidth: 2,
-                        fill: true,
-                    },
-                ],
+                datasets: [{
+                    label: "UMKM Baru",
+                    data: chartData.data.length ? chartData.data : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    backgroundColor: "rgba(78, 115, 223, 0.05)",
+                    borderColor: "rgba(78, 115, 223, 1)",
+                    borderWidth: 2,
+                    fill: true,
+                }, ],
             },
             options: {
                 responsive: true,
-                plugins: { legend: { display: false } },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
             },
         });
     }
@@ -37,7 +42,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const pie = document.getElementById("umkmPieChart");
     if (pie) {
         let umkmPieJson = document.getElementById('umkmPieData');
-        let pieData = { Aktif: 0, Nonaktif: 0 };
+        let pieData = {
+            Aktif: 0,
+            Nonaktif: 0
+        };
         if (umkmPieJson) {
             try {
                 pieData = JSON.parse(umkmPieJson.textContent);
@@ -47,16 +55,18 @@ document.addEventListener("DOMContentLoaded", function () {
             type: "pie",
             data: {
                 labels: ["Aktif", "Nonaktif"],
-                datasets: [
-                    {
-                        data: [pieData.Aktif || 0, pieData.Nonaktif || 0],
-                        backgroundColor: ["#1cc88a", "#e74a3b"],
-                    },
-                ],
+                datasets: [{
+                    data: [pieData.Aktif || 0, pieData.Nonaktif || 0],
+                    backgroundColor: ["#1cc88a", "#e74a3b"],
+                }, ],
             },
             options: {
                 responsive: true,
-                plugins: { legend: { position: "bottom" } },
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                },
             },
         });
     }

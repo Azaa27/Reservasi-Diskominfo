@@ -9,11 +9,11 @@ use Carbon\Carbon;
 class AgendaController extends Controller
 {
     public function agendaToday()
-{
-    $events = Agenda::whereDate('start_date', now()->toDateString())
-    ->whereTime('start_date', '>', now()->format('H:i:s'))
-    ->get();
+    {
+        $events = Agenda::whereDate('start_date', now()->toDateString())
+        ->whereTime('start_date', '>', now()->format('H:i:s'))
+        ->get();
 
-return view('agenda.today', compact('events'));
-}
+    return view('agenda.today', compact('events'));
+    }
 }

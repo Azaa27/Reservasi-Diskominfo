@@ -12,6 +12,16 @@
     <!-- Vanta.js & Three.js CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r121/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.waves.min.js"></script>
+
+    <style>
+        .sign-btn {
+            background: #334eac;
+        }
+
+        .sign-btn:hover {
+            background: #334eac;
+        }
+    </style>
 </head>
 
 <body>
@@ -23,12 +33,12 @@
                     <form action="{{ route('admin.login') }}" method="POST" autocomplete="off" class="sign-in-form">
                         @csrf
                         <div class="logo">
-                            <img src="{{ asset('img/logo.png') }}" alt="diskominfo" />
+                            <img src="{{ asset('images/logo-2.png') }}" alt="diskominfo" />
                             <h4>Admin Diskominfo</h4>
                         </div>
 
                         <div class="heading">
-                            <h2>Welcome Back Admin</h2>
+                            <h2 style="font-size: 1.3rem;">Selamat Datang, Admin</h2>
                             <h6>Admin Panel Diskominfo</h6>
                         </div>
 
@@ -76,7 +86,7 @@
                                         id="togglePasswordIcon"></i></span>
                             </div>
 
-                            <input type="submit" value="Sign In" class="sign-btn" />
+                            <input type="submit" value="Sign In" class="sign-btn"/>
 
                             <p class="text">
                                 Forgotten your password or your login details?

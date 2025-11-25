@@ -17,7 +17,8 @@ main {
     width: 100%;
     min-height: 100vh;
     overflow: hidden;
-    background: transparent !important; /* override to show Vanta.js */
+    background: transparent !important;
+    /* override to show Vanta.js */
     padding: 2rem;
     display: flex;
     align-items: center;
@@ -87,17 +88,15 @@ form.sign-up-form {
 .logo {
     display: flex;
     align-items: center;
+    gap: 0.5rem;
 }
 
 .logo img {
-    width: 27px;
-    margin-right: 0.3rem;
+    width: 15%;
 }
 
 .logo h4 {
     font-size: 1.1rem;
-    margin-top: -9px;
-    letter-spacing: -0.5px;
     color: #151111;
 }
 
@@ -138,7 +137,8 @@ form.sign-up-form {
     font-size: 1rem;
     color: #888;
     margin-bottom: 0.2rem;
-    margin-top: 1.7rem; /* Lebih besar agar turun */
+    margin-top: 1.7rem;
+    /* Lebih besar agar turun */
     position: static;
     pointer-events: none;
     z-index: 2;
@@ -243,7 +243,8 @@ main.sign-up-mode .carousel {
     width: 55%;
     left: 45%;
     top: 0;
-    background-color: #e3ecfa; /* Changed from #ffe0d2 to light blue */
+    background-color: #e3ecfa;
+    /* Changed from #ffe0d2 to light blue */
     border-radius: 2rem;
     display: grid;
     grid-template-rows: auto 1fr;

@@ -8,6 +8,7 @@ function previewFoto(event) {
         if (label) label.textContent = file.name;
     }
 }
+
 function togglePassword() {
     const input = document.getElementById("password");
     const icon = document.getElementById("togglePasswordIcon");
@@ -21,6 +22,7 @@ function togglePassword() {
         icon.classList.add("fa-eye");
     }
 }
+
 function toggleStatusDropdown() {
     var role = document.getElementById("role").value;
     var status = document.getElementById("status");
@@ -32,6 +34,7 @@ function toggleStatusDropdown() {
         status.disabled = true;
     }
 }
+
 function previewEditFoto(event) {
     const [file] = event.target.files;
     if (file) {
@@ -43,6 +46,7 @@ function previewEditFoto(event) {
         if (label) label.textContent = file.name;
     }
 }
+
 function toggleEditPassword() {
     const input = document.getElementById("edit_password");
     const icon = document.getElementById("toggleEditPasswordIcon");
@@ -56,6 +60,7 @@ function toggleEditPassword() {
         icon.classList.add("fa-eye");
     }
 }
+
 function toggleEditStatusDropdown() {
     var role = document.getElementById("edit_role").value;
     var status = document.getElementById("edit_status");
@@ -116,9 +121,9 @@ $(document).ready(function () {
                 }
             }
             statusSelect.disabled = true;
-            document.getElementById("edit-preview-img").src = user.foto
-                ? "/" + user.foto
-                : "/img/default-user.png";
+            document.getElementById("edit-preview-img").src = user.foto ?
+                "/" + user.foto :
+                "/img/default-user.png";
             document.getElementById("formEditUser").action =
                 "/admin/users/" + user.id_users;
             if (user.role === "admin" && user.id_users === CURRENT_ADMIN_ID) {

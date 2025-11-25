@@ -21,7 +21,7 @@ return new class extends Migration
         $table->string('to_meet')->nullable(); // admin input
         $table->date('date_confirmed')->nullable();
         $table->time('time_confirmed')->nullable();
-        $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+        $table->enum('status', ['pending', 'approved', 'rejected', 'gagal'])->default('pending');
         $table->string('ticket_pdf')->nullable(); // path file PDF
         $table->timestamps();
     });

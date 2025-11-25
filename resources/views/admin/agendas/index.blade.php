@@ -1,65 +1,46 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Agendas')
+@section('title', 'Agenda Tamu')
 
 @section('content')
 
 <style>
-    .bg-purple {
-        background-color: #6f42c1 !important; /* Bootstrap's purple */
+    .bg-blue {
+        background-color: #334eac !important;
         color: #fff !important;
     }
-
-    .btn-purple {
-        background-color: #6f42c1;
+    .btn-blue {
+        background-color: #334eac;
         color: #fff;
         border: none;
     }
-
-    .btn-purple:hover {
-        background-color: #5a32a3;
+    .btn-blue:hover {
+        background-color: #334eac;
         color: #fff;
     }
-
-    .border-purple {
-        border-color: #6f42c1 !important;
+    .border-blue {
+        border-color: #334eac !important;
     }
-
-    .text-purple {
-        color: #6f42c1 !important;
+    .text-blue {
+        color: #334eac !important;
     }
-
-    .card-header.bg-purple h6 {
+    .card-header.bg-blue h6 {
         color: #fff;
     }
-
-    /* Tombol Pagination Aktif */
     .pagination .page-item.active .page-link {
-        background-color: #6f42c1; /* Ungu Bootstrap */
-        border-color: #6f42c1;
+        background-color: #334eac;
+        border-color: #334eac;
         color: #fff;
     }
-
-    /* Tombol Pagination Biasa */
     .pagination .page-link {
-        color: #6f42c1;
-        border: 1px solid #6f42c1;
+        color: #334eac;
+        border: 1px solid #334eac;
     }
-
     .pagination .page-link:hover {
-        background-color: #6f42c1;
+        background-color: #334eac;
         color: #fff;
     }
 </style>
-
-<!-- Page Heading -->
-<div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <h1 class="h3 mb-0 text-gray-800">Agendas</h1>
-    <a href="{{ route('admin.pegawai.create') }}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
-        <i class="fas fa-plus fa-sm text-white-50"></i> Tambah Agenda
-    </a>
-
-</div>
 
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -72,91 +53,46 @@
 
 <!-- DataTales Example -->
 <div class="card shadow mb-4">
-    <div class="card-header py-3">
-        <h6 class="m-0 font-weight-bold text-purple">Data Agendas</h6>
+    <div class="card-header py-3" style="background: #334eac;">
+        <h6 class="m-0 font-weight-bold" style="color: #fff;">Data Agenda Tamu</h6>
     </div>
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-bordered table-striped table-hover admin-table" id="dataTable" width="100%" cellspacing="0">
                 <thead>
                     <tr>
-                        <th>Agenda</th>
-                        <th>Bidang</th>
-                        <th>Mulai</th>
-                        <th>Selesai</th>
-                        <th>Lokasi</th>
+                        <th>Tanggal Kunjungan</th>
+                        <th>Nama</th>
+                        <th>Instansi</th>
+                        <th>Keperluan</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($agendas as $agenda)
-                    <tr>
-                        <td>{{ $agenda->title }}</td>
-                        <td>{{ $agenda->bidang }}</td>
-                        <td>{{ $agenda->start_date->format('H:i') }}</td>
-                        <td>{{ $agenda->end_date->format('H:i') }}</td>
-                        <td>{{ $agenda->lokasi ?? '-' }}</td>
-                        <td>
-                            <button type="button" class="btn btn-info btn-sm btn-detail-agenda"
-                                data-toggle="modal" data-target="#agendaDetailModal"
-                                data-title="{{ $agenda->title }}"
-                                data-bidang="{{ $agenda->bidang }}"
-                                data-start="{{ $agenda->start_date->format('H:i') }}"
-                                data-end="{{ $agenda->end_date->format('H:i') }}"
-                                data-deskripsi="{{ $agenda->deskripsi ?? '-' }}"
-                                data-lokasi="{{ $agenda->lokasi ?? '-' }}">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                            <a href="{{ route('admin.agendas.edit', $agenda->id) }}" class="btn btn-warning btn-sm">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <form action="{{ route('admin.agendas.destroy', $agenda->id) }}" method="POST" style="display: inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this agenda?')">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                    @endforeach
+                    @forelse($reservations as $reservation)
+                        <tr>
+                            <td>{{ $reservation->date_confirmed }}</td>
+                            <td>{{ $reservation->name }}</td>
+                            <td>{{ $reservation->instansi }}</td>
+                            <td>{{ $reservation->purpose }}</td>
+                            <td class="text-center">
+                                @if(in_array($reservation->status, ['approved', 'rejected']))
+                                    <a href="{{ route('reservasi.lihat-tiket', $reservation->id) }}" target="_blank"
+                                       class="btn btn-primary btn-sm px-2 py-1 mx-1" data-toggle="tooltip" title="Lihat Tiket">
+                                        <i class="fas fa-ticket-alt fa-xs" style="font-size:15px;"></i>
+                                    </a>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="text-center">Tidak ada agenda mendatang</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
     </div>
-</div>
-
-<!-- Modal Detail Agenda -->
-<div class="modal fade" id="agendaDetailModal" tabindex="-1" role="dialog" aria-labelledby="agendaDetailModalLabel" aria-hidden="true">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="agendaDetailModalLabel">Detail Agenda</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <dl class="row">
-          <dt class="col-sm-4">Judul</dt>
-          <dd class="col-sm-8" id="modalAgendaTitle"></dd>
-          <dt class="col-sm-4">Bidang</dt>
-          <dd class="col-sm-8" id="modalAgendaBidang"></dd>
-          <dt class="col-sm-4">Mulai</dt>
-          <dd class="col-sm-8" id="modalAgendaStart"></dd>
-          <dt class="col-sm-4">Selesai</dt>
-          <dd class="col-sm-8" id="modalAgendaEnd"></dd>
-          <dt class="col-sm-4">Lokasi</dt>
-          <dd class="col-sm-8" id="modalAgendaLokasi"></dd>
-          <dt class="col-sm-4">Deskripsi</dt>
-          <dd class="col-sm-8" id="modalAgendaDeskripsi"></dd>
-        </dl>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
-      </div>
-    </div>
-  </div>
 </div>
 
 @endsection
@@ -165,14 +101,6 @@
 <script>
     $(document).ready(function() {
         $('#dataTable').DataTable();
-        $('.btn-detail-agenda').on('click', function() {
-            $('#modalAgendaTitle').text($(this).data('title'));
-            $('#modalAgendaBidang').text($(this).data('bidang'));
-            $('#modalAgendaStart').text($(this).data('start'));
-            $('#modalAgendaEnd').text($(this).data('end'));
-            $('#modalAgendaDeskripsi').text($(this).data('deskripsi'));
-            $('#modalAgendaLokasi').text($(this).data('lokasi'));
-        });
     });
 </script>
 @endpush

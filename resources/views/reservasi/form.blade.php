@@ -97,23 +97,14 @@
         }
 
         .btn-kembali {
-            background-color: #6c757d;
+            background-color: #334eac;
             color: white;
-        }
-
-        .btn-kembali:hover {
-            background-color: #565e64;
         }
 
         .btn-reservasi {
-            background-color: #2940d3;
+            background-color: #334eac;
             color: white;
         }
-
-        .btn-reservasi:hover {
-            background-color: #1d2e7a;
-        }
-
 
         .custom-file-label {
             display: flex;
@@ -125,6 +116,7 @@
             border-radius: 8px;
             padding: 0.75rem 1rem;
             cursor: pointer;
+            justify-content: center;
         }
 
         .custom-file-label input[type="file"] {
@@ -293,9 +285,11 @@
                 </div>
                 <h3>Reservasi Berhasil!</h3>
                 <p>Pengajuan reservasi Anda telah berhasil dikirim dengan kode
-                    <strong>{{ session('ticket_number') }}</strong>.</p>
-                <p>Silakan tunggu konfirmasi dari admin melalui <strong>WhatsApp</strong> atau <strong>email</strong>
-                    yang telah Anda daftarkan.</p>
+                    <strong style="font-size: 1.5rem;">{{ session('ticket_number') }}</strong>.
+                </p>
+                <p><strong style="color: red;">*SIMPAN KODE TERSEBUT UNTUK PENCARIAN TIKET ANDA !</strong></p>
+                <p>Silahkan cek secara berkala pada aplikasi melalui pencarian tiket untuk mengetahui apakah sudah
+                    di<strong style="color: #22c55e;"> setujui</strong> atau <strong style="color: red;">tidak.</strong></p>
                 <button id="success-modal-close" class="btn-close-modal">
                     Tutup
                 </button>
@@ -323,11 +317,11 @@
                     });
 
                     // Auto-close after 8 seconds
-                    setTimeout(function () {
-                        if (modalOverlay.style.display !== 'none') {
-                            modalOverlay.style.display = 'none';
-                        }
-                    }, 8000);
+                    // setTimeout(function () {
+                    //     if (modalOverlay.style.display !== 'none') {
+                    //         modalOverlay.style.display = 'none';
+                    //     }
+                    // }, 8000);
                 }
             });
 
@@ -346,43 +340,43 @@
             @csrf
             <div class="row-cols-2">
                 <div>
-                    <label for="ticket_number" class="form-label">Kode Reservasi (Otomatis)</label>
+                    <label for="ticket_number" class="form-label">No Tiket (Otomatis)</label>
                     <input type="text" class="form-control" id="ticket_number" name="ticket_number" required
                         value="{{ old('ticket_number') }}" disabled>
                 </div>
                 <div>
-                    <label for="name" class="form-label">Nama Lengkap</label>
+                    <label for="name" class="form-label">Nama Lengkap<b style="color: red;">*</b></label>
                     <input type="text" class="form-control" id="name" name="name" required
                         placeholder="Masukkan nama lengkap" value="{{ old('name') }}">
                 </div>
             </div>
             <div class="row-cols-2">
                 <div>
-                    <label for="instansi" class="form-label">Instansi</label>
+                    <label for="instansi" class="form-label">Instansi<b style="color: red;">*</b></label>
                     <input type="text" class="form-control" id="instansi" name="instansi"
                         placeholder="Masukkan nama instansi" value="{{ old('instansi') }}">
                 </div>
                 <div>
-                    <label for="email" class="form-label">Alamat Email</label>
+                    <label for="email" class="form-label">Alamat Email<b style="color: red;">*</b></label>
                     <input type="email" class="form-control" id="email" name="email" required
                         placeholder="contoh@email.com" value="{{ old('email') }}">
                 </div>
             </div>
             <div class="row-cols-2">
                 <div>
-                    <label for="whatsapp_number" class="form-label">No. WhatsApp</label>
+                    <label for="whatsapp_number" class="form-label">No. WhatsApp<b style="color: red;">*</b></label>
                     <input type="text" class="form-control" id="whatsapp_number" name="whatsapp_number" required
                         placeholder="62xxxxxxxxxxx" value="{{ old('whatsapp_number') }}">
                 </div>
             </div>
             <div style="display: flex; flex-direction: column; margin-bottom: 1.1rem;">
-                <label for="purpose" class="form-label" style="margin-bottom: 0.4rem;">Keperluan</label>
+                <label for="purpose" class="form-label" style="margin-bottom: 0.4rem;">Keperluan<b style="color: red;">*</b></label>
                 <textarea class="form-control" id="purpose" name="purpose" rows="3" required
-                    placeholder="Jelaskan keperluan reservasi Anda"
+                    placeholder="Jelaskan keperluan reservasi anda"
                     style="min-height: 90px; resize: vertical; background: #f7f9fc; border-radius: 8px; border: 1.5px solid #e3e6ed; font-size: 1rem; color: #2d3a4a; padding: 0.75rem 1rem; box-sizing: border-box;"></textarea>
             </div>
             <div style="margin-top:1.1rem;">
-                <label for="surat_dinas" class="form-label">Tambahkan PDF (Surat Dinas / Pengantar)</label>
+                <label for="surat_dinas" class="form-label">Tambahkan PDF (Surat Permohonan)</label>
                 <label class="custom-file-label">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24">
                         <path fill="#6c757d"
@@ -391,28 +385,31 @@
                             d="M19.25 21H4.75A2.25 2.25 0 0 1 2.5 18.75v-6a.75.75 0 0 1 1.5 0v6c0 .41.34.75.75.75h14.5a.75.75 0 0 0 .75-.75v-6a.75.75 0 0 1 1.5 0v6A2.25 2.25 0 0 1 19.25 21Z" />
                     </svg>
                     <span id="file-label-text">Pilih file PDF</span>
-                    <input type="file" id="surat_dinas" name="surat_dinas" accept="application/pdf" required
+                    <input type="file" id="surat_dinas" name="surat_dinas" accept="application/pdf"
                         onchange="document.getElementById('file-label-text').textContent = this.files[0] ? this.files[0].name : 'Pilih file PDF';">
                 </label>
             </div>
-            <button type="submit" class="btn-reservasi">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24"
-                    style="vertical-align:middle; margin-right:8px;">
-                    <path fill="#fff" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-                </svg>
-                Kirim Reservasi
-            </button>
 
-            <a href="{{ url('http://localhost:8000/') }}" class="btn-kembali">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24"
-                    style="vertical-align:middle; margin-right:8px;">
-                    <path stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v6h6" />
-                    <path stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M6.5 12a6.5 6.5 0 1 1 6.5 6.5" />
-                </svg>
-                Kembali
-            </a>
+            <div class="btn" style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <a href="{{ url('http://localhost:8000/') }}" class="btn-kembali">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24"
+                        style="vertical-align:middle; margin-right:8px;">
+                        <path stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 7v6h6" />
+                        <path stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6.5 12a6.5 6.5 0 1 1 6.5 6.5" />
+                    </svg>
+                    Kembali
+                </a>
 
+                <button type="submit" class="btn-reservasi">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24"
+                        style="vertical-align:middle; margin-right:8px;">
+                        <path fill="#fff" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                    </svg>
+                    Kirim
+                </button>
+            </div>
         </form>
         <script>
             document.addEventListener('DOMContentLoaded', function () {

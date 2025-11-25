@@ -38,10 +38,13 @@ public function index()
         'email' => 'required|email',
         'whatsapp_number' => 'required|string',
         'purpose' => 'required|string',
-        'surat_dinas' => 'required|file|mimes:pdf|max:2048',
+        'surat_dinas' => 'nullable|file|mimes:pdf|max:2048',
     ]);
 
-    $path = $request->file('surat_dinas')->store('surat_dinas', 'public');
+    $path = null;
+    if ($request->hasFile('surat_dinas')) {
+        $path = $request->file('surat_dinas')->store('surat_dinas', 'public');
+    }
 
     // Generate ticket_number jika tidak ada (fallback)
     $ticketNumber = $request->input('ticket_number') ?? 'RSV-' . Str::upper(Str::random(8));
@@ -58,7 +61,7 @@ public function index()
         'email' => $request->email,
         'whatsapp_number' => $request->whatsapp_number,
         'purpose' => $request->purpose,
-        'surat_dinas' => $path,
+        'surat_dinas' => $path, // bisa null
         'status' => 'pending',
     ]);
 
